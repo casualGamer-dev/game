@@ -7,10 +7,10 @@ const
 	STORAGE_PREFIX="PVPX2-",
 
 	// Credits
-	FOOTERCREDITS=["RetroPvp "+VERSION+" - (c)2022"];
-	FOOTERHTMLCREDITS="Player Versus Player "+VERSION+" &dash; &copy;2018-2020 &dash; <a target=_blank href='https://kesiev.com/pvp/'>kesiev.com/pvp</a> &dash; <a target=_blank href='https://github.com/kesiev/pvp'>github.com/kesiev/pvp</a>";
+	FOOTERCREDITS=["RetroPvp - (c)2022"];
+	FOOTERHTMLCREDITS="Retro Battle Grounds by Toivi";
 	FULLCREDITS=[
-		{color:"RED",text:"Retro Battle"},
+		{color:"RED",text:"Retro BattleGrounds"},
 		{gap:2},
 
 	],
