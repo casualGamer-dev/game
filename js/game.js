@@ -1,1 +1,2659 @@
-function Game(){var e,a,r,i,t,n,o,s,l,c,p,d,m,$,g,u,f,_,v,h,b,y,k,w,x,S,T,R,A,E,P,L,D,H,X,Y,M,O,C,W,B,F,G,I,z,Z,K,N,V,q,j,U,Q,J,ee,ea,er,ei,et,en,eo,es,el,ec,ep,ed,em,e$,eg,eu,ef,e_;let ev=QMATH.PI,eh=2*ev,eb=ev/2,ey=5*FPS,ek=PALETTE.WHITE,ew=PALETTE.RED,ex=PALETTE.GREEN,e0={duration:100,weakMagnitude:.75,strongMagnitude:.75},eS={duration:100,weakMagnitude:.75,strongMagnitude:.75},eT={duration:500,weakMagnitude:.75,strongMagnitude:.75},eR={blockable:0,walkable:0,droneBlockable:1},eA=[-.05,.05],eE={teleport:{id:"teleport",textures:SPRITETEXTURES,textureX:0,textureY:1,frames:4,speed:.1},explosion:{id:"explosion",textures:SPRITETEXTURES,textureX:8,textureY:2,frames:3,speed:.2},smoke:{id:"smoke",textures:SPRITETEXTURES,textureX:7,textureY:1,frames:3,speed:.05},slowSmoke:{id:"slowSmoke",textures:SPRITETEXTURES,textureX:7,textureY:1,frames:3,speed:.2},mud:{id:"mud",textures:SPRITETEXTURES,textureX:3,textureY:3,frames:3,speed:.05},splash:{id:"splash",textures:SPRITETEXTURES,textureX:4,textureY:6,frames:3,speed:.05},track:{id:"track",textures:SPRITETEXTURES,textureX:0,textureY:6,frames:1,speed:5,tint:10,light:1.2,sparkByPlayer:!0}},eP={rocket:{id:"rocket",textures:SPRITETEXTURES,textureY:2,textureX:0,damageRatio:.5,maxDistance:1,damage:180,speed:8,z:0,spark:"explosion",sound:"explosion",spriteFloat:.1,spriteFloatSpeed:5,trail:"slowSmoke",trailTime:.1,orient:!0,time:10,width:.2,height:.2,safeTimer:.5},grenade:{id:"grenade",textures:SPRITETEXTURES,textureY:5,textureX:6,damageRatio:.5,maxDistance:1,damage:180,spark:"explosion",sound:"explosion",trail:"slowSmoke",trailTime:.1,orient:!1,time:6,speed:7.78,speedZ:-.9,z:-.5,zGravity:.24,bounciness:1,bouncinessZ:.5,floorPosition:0,safeTimer:.5,blink:!0,width:.4,height:.4}},e8={metal:{id:"metal",time:3,textures:SPRITETEXTURES,textureY:5,textureX:0,speedFrom:.6,speedSize:1.2,speedZFrom:-.6,speedZSize:-1.2,zGravity:.24,bounciness:.5,variants:2,textureXFloor:2,floorPosition:.5,tint:0},blood:{id:"blood",time:6,textures:SPRITETEXTURES,textureY:5,textureX:3,speedFrom:.6,speedSize:1.2,speedZFrom:-1.8,speedZSize:-3,zGravity:1.2,bounciness:0,variants:2,textureXFloor:5,floorPosition:.5,tint:100}},eL={speak_youaretheone:ANNOUNCER_GAMEMODEFLOW,speak_flagback:ANNOUNCER_GAMEMODEFLOW,speak_flaglost:ANNOUNCER_GAMEMODEFLOW,speak_flagtaken:ANNOUNCER_GAMEMODEFLOW,speak_pointscored:ANNOUNCER_GAMEMODEFLOW,speak_bloodlust:ANNOUNCER_GAMEMODEFLOW,speak_gameover:ANNOUNCER_MATCHFLOW,speak_cleared:ANNOUNCER_MATCHFLOW,speak_go:ANNOUNCER_MATCHFLOW,speak_ready:ANNOUNCER_MATCHFLOW,speak_fragno0:ANNOUNCER_KILLS,speak_fragyes0:ANNOUNCER_KILLS,speak_fragyes1:ANNOUNCER_KILLS,speak_fragyes2:ANNOUNCER_KILLS,speak_fragyes3:ANNOUNCER_KILLS,speak_fragyes4:ANNOUNCER_KILLS,speak_fragyes5:ANNOUNCER_KILLS,speak_suicide:ANNOUNCER_KILLS,speak_machinegun:ANNOUNCER_GAMEPLAY,speak_pistol:ANNOUNCER_GAMEPLAY,speak_knife:ANNOUNCER_GAMEPLAY,speak_rocketlauncher:ANNOUNCER_GAMEPLAY,speak_shotgun:ANNOUNCER_GAMEPLAY,speak_sniper:ANNOUNCER_GAMEPLAY,speak_grenade:ANNOUNCER_GAMEPLAY,speak_countdown10:ANNOUNCER_MATCHFLOW,speak_countdown9:ANNOUNCER_MATCHFLOW,speak_countdown8:ANNOUNCER_MATCHFLOW,speak_countdown7:ANNOUNCER_MATCHFLOW,speak_countdown6:ANNOUNCER_MATCHFLOW,speak_countdown5:ANNOUNCER_MATCHFLOW,speak_countdown4:ANNOUNCER_MATCHFLOW,speak_countdown3:ANNOUNCER_MATCHFLOW,speak_countdown2:ANNOUNCER_MATCHFLOW,speak_countdown1:ANNOUNCER_MATCHFLOW,speak_countdown0:ANNOUNCER_MATCHFLOW,speak_missioncleared:ANNOUNCER_MATCHFLOW,speak_youfailed:ANNOUNCER_MATCHFLOW,speak_newmission:ANNOUNCER_MATCHFLOW},eD=["speak_fragyes0","speak_fragyes1","speak_fragyes2","speak_fragyes3","speak_fragyes4","speak_fragyes5"];function eH(e){return QMATH.floor(1e3*e)/1e3}function eX(e){return e[QMATH.floor(QMATH.random()*e.length)]}function eY(){AUDIOPLAYER.stopMusic()}function e3(e,a,r){if(h.sfx){if(void 0!==a&&eg){var i=TRIGO.getDistance(eg.sprite.x,eg.sprite.y,a,r);i<15&&(AUDIOPLAYER.audioIsEnded(e)||i<.2||i<e_[e]||e_[e]-i<.2)&&(e_[e]=i,AUDIOPLAYER.play(e,!1,AUDIOPLAYER.configuration.volume*(1-i/15)))}else AUDIOPLAYER.play(e)}}function eM(e){et&&AUDIOPLAYER.audioIsEnded(et)&&(et=0);var a=eL[e];a>h.announcer&&(!et||en<=a)&&(AUDIOPLAYER.stop(et),AUDIOPLAYER.play(e),et=e,en=a)}function eO(e,a,r,i,t,n){for(var o=e,s=a,l=-i*QMATH.cos_(r),c=-i*QMATH.sin_(r),p=0;p<t;){if(n(e,a))return{x:o,y:s};o=e,s=a,e+=l,a+=c,p+=i}return{x:o,y:s,miss:!0}}function eC(e){return void 0==e?-1:e.isHuman?e.id:e.id+10}function eW(e){return -1==e?void 0:e<10?z[e]:eG("solveNetId",[A,e-10])}function eB(e,a,r){e$&&NETPLAY.sendEventTo(e,[12,a,r])}function eF(e,a){e$&&NETPLAY.broadcastEvent([12,e,a])}function eG(e,a){for(var r,i,t=0;t<R;t++)i=T[t],GAMEMODEMODULES[i][e]&&(r=r||GAMEMODEMODULES[i][e].apply(this,a));return r}function e1(e,a){return e<0||e>=x||a<0||a>=S?eR:w[a*x+e]}function e2(e,a,r,i,t,n,o,s,l){s||(s=eu+QMATH.floor(1e6*QMATH.random())),e$&&!l&&NETPLAY.broadcastEvent([3,e,a,r,i,t.id,eC(n),o,s]);var c=RC.addSprite({x:e,y:a,width:t.width,height:t.height,angle:r,textures:t.textures,textureX:t.textureX,textureY:t.textureY,vMove:t.z,orient:t.orient,spriteTint:LIGHTS.primary.tint,spriteFloat:t.spriteFloat,spriteFloatSpeed:t.spriteFloatSpeed});SPRITE.moveBy(c,r,i);var p=QMATH.ceil(t.time*Y),d={type:TRIGGERS.bullet,fromplayer:n,bulletUid:s,symbol:o,sprite:c,spark:t.spark,safeTimer:QMATH.ceil(t.safeTimer*Y),damage:t.damage,damageRatio:t.damageRatio,maxDistance:t.maxDistance,exploded:!1,nonet:!1,timer:p,textureX:t.textureX,blinkTime:t.blink?QMATH.ceil(p/8):0,blinkFrame:0,trailTimer:0,trail:h.trails?eE[t.trail]:0,trailTime:h.trails?QMATH.ceil(t.trailTime*Y):0,z:t.z,speed:t.speed/Y,angle:r,isMoving:!0,speedZ:t.speedZ/Y,zGravity:t.zGravity/Y,bounciness:t.bounciness,bouncinessZ:t.bouncinessZ,floorPosition:t.floorPosition};L.push(d),ed[s]=d}function eI(e,a,r,i,t){for(;t--;){var n=ec[ep],o=n.sprite,s=n.trigger,l=i.textureX+QMATH.floor(QMATH.random()*i.variants);o.x=e,o.y=a,o.vMove=r,o.textures=i.textures,o.textureX=l,o.textureY=i.textureY,o.tint=i.tint,s.timer=QMATH.ceil(i.time*Y),s.isMoving=!0,s.textureX=l,s.angle=eh*QMATH.random(),s.speed=(i.speedFrom+QMATH.random()*i.speedSize)/Y,s.speedZ=(i.speedZFrom+QMATH.random()*i.speedZSize)/Y,s.zGravity=i.zGravity/Y,s.bounciness=i.bounciness,s.textureXFloor=i.textureXFloor,s.floorPosition=i.floorPosition,s.frames=i.frames,ep=(ep+1)%20,RC.addPreparedSprite(o),L.push(s)}}function ez(e,a,r,i,t,n,o){e$&&!o&&NETPLAY.broadcastEvent([2,e,a,r,i.id,t,eC(n)]),t&&e3(t,e,a);var s=es[el],l=s.sprite,c=s.trigger,p=i.textureX;return i.sparkByPlayer&&n&&(p+=n.id),l.x=e,l.y=a,l.vMove=r,l.hideFromCamera=n?n.id:-1,l.textures=i.textures,l.textureX=p,l.textureY=i.textureY,l.spriteTint=i.tint,l.spriteLight=i.light,c.speed=QMATH.ceil(Y*i.speed),c.frames=i.frames,c.timer=0,c.textureX=p,el=(el+1)%50,RC.addPreparedSprite(l),L.push(c),l}function eZ(e,a,r,i,t,n,o){e$&&!o&&NETPLAY.broadcastEvent([8,e,a,r,i,t,n.id]);for(var s=(r-e)/t,l=(i-a)/t,c=0;c<t;c++)ez(e,a,0,n,0,0,!0),e+=s,a+=l}function e4(e,a,r,i,t,n,o){var s=!0;return V.forEach(l=>{if(l.playing&&!l.isDead){var c=TRIGO.getDistance(e,a,l.sprite.x,l.sprite.y);if(c<i){s=!1;var p=QMATH.ceil(r*t/(c||1));p>r&&(p=r),l.isLocal&&a$(n,l,p,o)}}}),s}function e6(e){var a=V.indexOf(e);-1!=a&&V.splice(a,1)}function eK(e,a){var r=e1(QMATH.floor(e),QMATH.floor(a));return r.blockable||r.isDoor&&1!=r.isOpen}function e5(e,a){var r=e1(QMATH.floor(e),QMATH.floor(a));return!r.walkable||r.blockable||r.isDoor&&1!=r.isOpen}function eN(e,a){var r=e1(QMATH.floor(e),QMATH.floor(a));return r.droneBlockable||r.isDoor&&1!=r.isOpen}function eV(e,a){var r=e1(QMATH.floor(e),QMATH.floor(a));return r.bulletable||r.isDoor&&1!=r.isOpen}function eq(e,a,r){for(var i=0;i<k.length;i++)if(SPRITE.isCollidingDelta(e,a,r,k[i]))return!0}function e7(e,a,r,i){for(var t=0;t<V.length;t++)if(V[t]!=i&&V[t].playing&&!V[t].isDead&&SPRITE.isCollidingDelta(e,a,r,V[t].sprite))return!0;for(var t=0;t<k.length;t++)if(k[t]!=i&&SPRITE.isCollidingDelta(e,a,r,k[t]))return!0}function ej(e,a){e&&(void 0!==a._x1&&(a._x2=a._x1,a._y2=a._y1,a._predictions=FPS),a._x1=a.sprite.x,a._y1=a.sprite.y)}function eU(e,a,r){if(e._predictions){e._predictions--;var i=TRIGO.getDistance(e._x1,e._y1,e.sprite.x,e.sprite.y);if(i&&i>PREDICTOR_DISTANCETOLLERANCE[0]&&i<PREDICTOR_DISTANCETOLLERANCE[1]){var t=TRIGO.getAngleTo(e._x1,e._y1,e.sprite.x,e.sprite.y),n=TRIGO.getAngleTo(e._x2,e._y2,e._x1,e._y1),o=TRIGO.getShortestAngle(n,t);(o<PREDICTOR_ANGLETOLLERANCE[0]||o>PREDICTOR_ANGLETOLLERANCE[1])&&(o=0),e._x2=e._x1,e._y2=e._y1,e._x1=e.sprite.x,e._y1=e.sprite.y,SPRITE.advanceBy(e.sprite,t+o,i*NETPLAY.predictorStrength,a,r)}}}function eQ(e,a,r){h.cameraShake&&(!e.shakeTime||a>e.shakeStrength)&&(e.shakeTime=r,e.shakeStrength=a)}function eJ(e){e.sprite.spriteOverlayX=5,e.sprite.spriteOverlayY=6,e.sprite.spriteOverlayBlink=8}function e9(e){e.sprite.spriteOverlayX=0,e.sprite.spriteOverlayY=0,e.sprite.spriteOverlayBlink=0}function ae(e,a){e$&&!a&&NETPLAY.broadcastEvent([4,e]);var r=L[e];e3(r.effect,r.sprite.x,r.sprite.y),r.sprite.visible=!1,r.shadow&&(r.shadow.visible=!1),r.spawning=!0,r.wait=t}function aa(e,a){e.radar&&-1==e.radar.indexOf(a)&&e.radar.push(a)}function ar(e,a){if(e.radar){var r=e.radar.indexOf(a);-1!=r&&e.radar.splice(r,1)}}function ai(e,a,r,i){!e$||i||e.isLocal||NETPLAY.sendEventTo(e,[5,eC(e),a,r]),a>99?(150==a||250==a?(e.messageColor1=FONTPALETTE.BLACK,e.messageColor2=FONTPALETTE.BLACK,e.isLocal&&h.guiParticles&&e.particles.addParticlesCluster(e.particles.maxParticles,e.messageX,e.messageY,0,1,PALETTE.BLACK)):(e.messageColor1=e.fontColor,e.messageColor2=FONTPALETTE.WHITE,e.isLocal&&h.guiParticles&&e.particles.addParticlesCluster(e.particles.maxParticles,e.messageX,e.messageY,0,0,e.color)),e.message=r,e.messageTimer=0,e.messageVolatile=a<200):(!e.log||e.logPriority<=a)&&(e.logPriority=a,e.log=r,e.logTimer=0)}function at(e,a,r,i){an(e);var t=eG("onPlayerPickWeapon",[A,e,a]);void 0!==t&&(a=t);var a=WEAPONS[a];a&&(e.camera.setAiming(a.aimWidth,a.aimHeight,10),e.weaponX=QMATH.floor(e.cameraRenderX+e.cameraScreenWidth*a.weaponX-e.weaponWidth/2),e.weapon=a,e.ammo=a.defaultAmmo,e.weaponAnimate=!1,ai(e,0,a.label,!0),r||eM(a.announce))}function an(e){e.camera.setAiming(1,1,1),e.weapon=0,e.weaponReloading=0,e.ammo=0,e.weaponFrame=0,e.weaponAnimate=!1,e.weaponAnimationFrame=0,e.weaponSpriteAnimation=0}function ao(e,a,r,i,t){e$&&!t&&NETPLAY.broadcastEvent([18,eC(e),a,r,i]),ez(e.sprite.x,e.sprite.y,0,eE.teleport,"teleport"),ez(a,r,0,eE.teleport,0),ac(e,TELEPORTINVULNERABILITY_TIME,!0),e.sprite.z=e.defaultZ,e.sprite.x=a,e.sprite.y=r,e.floating=!1,e.walking=!1,e.sprite.pitch=e.defaultPitch,e.sprite.friction=e.defaultFriction,SPRITE.setAngle(e.sprite,i),e.isLocal&&(e.teleportTimer=p,e.move.speed=0,e.move.angle=0,e.current.angle=0,e.current.speed=0)}function as(e){e.playing=!1,e.watchPlayerId=-1,e.watchPlayer=0,e.watchTime=0,e.watchOn=0,e.sprite.visible=!1,z.forEach((a,r)=>{ar(a,e)})}function al(e,a){e$&&!a&&NETPLAY.broadcastEvent([17,eC(e)]),!e.isKicked&&(e.isKicked=!0,A.gameRunning&&(ai(e,250,"YOU'RE OUT",!0),e.damageAnimation=0,e.isDead=1,e.fallTimer=c,e.sprite.pitch=0))}function ac(e,a,r){e$&&!r&&NETPLAY.broadcastEvent([14,eC(e),a]),e.invulnerability=a}function ap(e,a,r){e$&&!r&&NETPLAY.broadcastEvent([20,eC(e),a]),e.damageMultiplier=a}function ad(e,a,r,i){e$&&!i&&NETPLAY.broadcastEvent([16,eC(e),a,r.id]),e.weaponSpriteAnimation=a,e3(r.sound,e.sprite.x,e.sprite.y)}function am(e,a,r,i){if(!e.isDead){e$&&!i&&NETPLAY.broadcastEvent([7,eC(e),eC(a),r]),h.gibs&&e.onKillGib&&eI(e.sprite.x,e.sprite.y,e.sprite.vMove,e8[e.onKillGib],e.onKillGibsCount),e.health=0,e.damageAnimation=0,e.isDead=1,e.fallTimer=c,e.sprite.pitch=0,e.effectOnDie&&e3(e.effectOnDie[QMATH.floor(QMATH.random()*e.effectOnDie.length)],e.sprite.x,e.sprite.y);var t=a&&(!a.isHuman||!e.isHuman||a.id!=e.id);z.forEach(i=>{i.isLocal&&(i==e?t?(eM(eX(FRAGNOAUDIO)),ai(i,20,a.label+" "+r+" You",!0)):(eM("speak_suicide"),ai(i,20,SUICIDE_SYMBOL+" Suicided "+SUICIDE_SYMBOL,!0)):i==a?e.isHuman?(eg&&eM(eX(eD)),ai(i,100,eX(FRAGTEXT)+" "+e.label,!0)):ai(i,20,FRAG_SYMBOL+" "+e.label,!0):t?ai(i,10,a.label+" "+r+" "+e.label,!0):ai(i,10,e.label+" "+SUICIDE_SYMBOL,!0))}),e.isHuman?(e.isLocal&&(er&&e.controller&&CONTROLS.vibrate(e.controller,eT),an(e)),t?(e.killedBy=a&&a.isHuman?a:0,eG("onKillEnemy",[A,a,e]),eG("onKilledByEnemy",[A,e,a])):(e.killedBy=0,eG("onSuicide",[A,e])),eG("onDead",[A,e])):eG("onDroneKilled",[A,e,a])}}function a$(e,a,r,i,t){!a.invulnerability&&!a.isDead&&(e$&&!t&&NETPLAY.broadcastEvent([1,eC(e),eC(a),r,i]),eG("onDamaged",[A,a,r]),a.pain=a.painTime,h.gibs&&a.onHitGib&&eI(a.sprite.x,a.sprite.y,a.sprite.vMove,e8[a.onHitGib],a.onHitGibsCount),a.damageAnimation=$,a.isLocal?(e&&(r=QMATH.ceil(A.damagePercent*r*e.damageMultiplier)),a.health-=r,a.health<=0?am(a,e,i):(er&&a.controller&&CONTROLS.vibrate(a.controller,e0),a.effectOnHurt&&e3(a.effectOnHurt[QMATH.floor(QMATH.random()*a.effectOnHurt.length)],a.sprite.x,a.sprite.y),h.recoilOnHurt&&(a.recoilTimer=4*(r>A.startHp?f:QMATH.ceil(f*(r/A.startHp)))))):a.effectOnHurt&&e3(a.effectOnHurt[QMATH.floor(QMATH.random()*a.effectOnHurt.length)],a.sprite.x,a.sprite.y))}function ag(){A.spawnpointsBag.length=0;for(var e=0;e<y.length;e++)A.spawnpointsBag.push(e)}function au(e){var a=A.spawnpointsBag.indexOf(e);-1!=a&&A.spawnpointsBag.splice(a,1)}function af(e,a,i,t,n,o){var s,l,c=!1;if(-1==a){if(n||e.isLocal){switch(n?0:A.respawnPolicy){case 0:s=e.id;break;case 1:0==A.spawnpointsBag.length&&ag();var s=A.spawnpointsBag[QMATH.floor(QMATH.random()*A.spawnpointsBag.length)];e$&&NETPLAY.broadcastEvent([9,s])}1===A.respawnPolicy&&au(s),a=(l=y[s].sprite).x,i=l.y,t=l.angle,e$&&!o&&NETPLAY.broadcastEvent([15,eC(e),a,i,t,n])}else a=0,i=0,t=0,c=!0}e.waitRespawn=c,e.isDead=0,e.killedBy=0,e.damageAnimation=0,e.floating=!1,e.walking=!1,e.sprite.orient=!0,e.sprite.aimable=!0,e.sprite.visible=!0,e.sprite.x=a,e.sprite.y=i,SPRITE.setAngle(e.sprite,t),e.tileX=QMATH.floor(e.sprite.x),e.tileY=QMATH.floor(e.sprite.y),e.tile=NOTILE,ac(e,r,!0),e.isLocal&&(ap(e,1),e.fallTimer=0,e.dustTimer=0,e.health=A.startHp,e.pain=0,e.recoilTimer=0,e.weaponAngle=0,e.weaponWave=0,e.weaponWaveRatio=0,e.aimPercent=0,e.shakeTime=0,e.shakeStrength=0,e.move={speed:0,angle:0},e.current={speed:0,angle:0},e.apply={speed:0,angle:0},e.defaultMovementSpeed=O,e.maxSpeed=O,e.cameraLight=0,e.cameraLightRamp=0,e.sprite.z=e.defaultZ,e.sprite.pitch=e.defaultPitch,e.sprite.friction=e.defaultFriction,e.camera.setLight(e.cameraLight),e.camera.setPosX(e.sprite.x),e.camera.setPosY(e.sprite.y),e.camera.setPitch(e.sprite.pitch),e.camera.setAngleRot(e.sprite.angle),an(e)),eG("onRespawn",[A,e,n])}function a_(e,a,r,i,t){var n=i*QMATH.cos_(r)+e.speed*QMATH.cos_(e.angle),o=i*QMATH.sin_(r)+e.speed*QMATH.sin_(e.angle);a.angle=QMATH.atan2(o,n),a.speed=QMATH.sqrt(n*n+o*o),a.speed>t&&(a.speed=t),a.speed<-t&&(a.speed=-t)}function av(e,a,r){var i=QMATH.cos_(e.angle)*(1&a?-1:1),t=QMATH.sin_(e.angle)*(2&a?-1:1);e.angle=QMATH.atan2(t,i),e.speed*=r}function ah(e,a,r){var i=TRIGO.getDistance(e.x,e.y,r.x,r.y);return QMATH.abs(TRIGO.getShortestAngle(TRIGO.getAngleTo(e.x,e.y,r.x,r.y),e.angle))<a.angle*(a.distanceRatio/i)}function ab(e,a){e$&&!a&&NETPLAY.broadcastEvent([6,e]);var r=e1(e[0],e[1]);if(r.isDoor){if(r.isBusy)delete r.trigger.wait,delete r.trigger.status;else{e3("door",e[0],e[1]);var i={type:TRIGGERS.openDoor,tile:r,coord:e,tile:r,x:e[0]+.5,y:e[1]+.5,hWidth:.5,hHeight:.5};L.push(i),r.isBusy=!0,r.trigger=i}}}function ay(e){e$&&!e&&NETPLAY.broadcastEvent([13]),A.gameRunning=!1}function ak(){H<100&&(A.gameRunning=!1,H=200,TRANSITION.end({goBackTo:A.goBackTo}))}function aw(){if(A.gameRunning)for(var e=0;e<L.length;e++){var a=L[e];if(triggerAlive=!0,a.sequence)for(var r=!0;r;)switch(a.sequenceTimer?a.sequenceTimer--:(void 0===a.currentActionId?a.currentActionId=0:a.currentActionId=(a.currentActionId+1)%a.sequence.length,a.currentAction=a.sequence[a.currentActionId],a.sequenceTimer=a.currentAction.time||0),a.currentAction.type){case TRIGGERSEQUENCE_WAIT:r=!1;break;case TRIGGERSEQUENCE_MOVE:a.sprite.x-=a.currentAction.dx,a.sprite.y-=a.currentAction.dy,a.sprite.vMove+=a.currentAction.dz,a.shadow&&(a.shadow.x-=a.currentAction.dx,a.shadow.y-=a.currentAction.dy),r=!1;break;case TRIGGERSEQUENCE_GOTO:a.currentActionId=a.currentAction.goto-1;break;case TRIGGERSEQUENCE_SET:for(var t in a.currentAction.attributes)a.sprite[t]=a.currentAction.attributes[t];break;case TRIGGERSEQUENCE_ADDSPARK:ez(a.sprite.x,a.sprite.y,0,eE[a.currentAction.spark],0,!1,!0);break;default:r=!1}switch(a.type){case TRIGGERS.gibs:if(a.timer){if(a.timer--,a.isMoving){var n=SPRITE.advanceBy(a.sprite,a.angle,a.speed,0,eK);n&&av(a,n,a.bounciness),a.sprite.vMove+=a.speedZ,a.sprite.vMove>a.floorPosition?(a.sprite.vMove=a.floorPosition,a.sprite.textureX=a.textureXFloor,QMATH.abs(a.speedZ)<v?a.isMoving=!1:a.speedZ*=-a.bounciness):(a.speedZ+=a.zGravity,a.sprite.textureX=a.textureX)}}else RC.removeSprite(a.sprite),triggerAlive=!1;break;case TRIGGERS.bullet:if(a.timer--,a.trail&&a.isMoving&&(a.trailTimer++,a.trailTimer>=a.trailTime&&(ez(a.sprite.x,a.sprite.y,a.sprite.vMove-a.z,a.trail,0,!1,!0),a.trailTimer=0)),a.blinkTime&&(a.blinkTime--,a.blinkTime||(a.blinkFrame=(a.blinkFrame+1)%2,a.sprite.textureX=a.textureX+a.blinkFrame,a.blinkTime=QMATH.ceil(a.timer/8))),!a.exploded){if(a.isMoving){var n=SPRITE.advanceBy(a.sprite,a.angle,a.speed,0,eK);a.speedZ?(n&&av(a,n,a.bounciness),a.sprite.vMove+=a.speedZ,a.sprite.vMove>a.floorPosition?(a.sprite.vMove=a.floorPosition,QMATH.abs(a.speedZ)<v?a.isMoving=!1:a.speedZ*=-a.bouncinessZ):a.speedZ+=a.zGravity):a.exploded=n}a.exploded||(a.safeTimer&&a.safeTimer--,a.exploded=e7(a.sprite,0,0,a.safeTimer?a.fromplayer:0))}if(a.exploded||a.timer<=0){var o=e4(a.sprite.x,a.sprite.y,a.damage,a.maxDistance,a.damageRatio,a.fromplayer,a.symbol,!0);o&&a.fromplayer&&a.fromplayer.isLocal&&a.fromplayer.isHuman&&eG("onPlayerMissed",[A,a.fromplayer]),triggerAlive=!1,a.speedZ||SPRITE.moveBy(a.sprite,a.sprite.angle,-.5),ez(a.sprite.x,a.sprite.y,0,eE[a.spark],"explosion",!1,!0),RC.removeSprite(a.sprite),e$&&!a.nonet&&NETPLAY.broadcastEvent([19,a.bulletUid]),delete ed[a.bulletUid]}break;case TRIGGERS.projectile:if(a.sprite.visible&&a.sprite.vMove>-.3){for(var s=0;s<Z;s++)if(!z[s].fake&&!z[s].isDead&&SPRITE.isColliding(z[s].sprite,a.sprite)){a$(0,z[s],a.damage,SUICIDE_SYMBOL),ez(a.sprite.x,a.sprite.y,a.sprite.vMove,eE[a.projectileSpark],a.projectileEffect),a.sprite.visible=!1;break}}break;case TRIGGERS.spark:a.timer++,a.timer>=a.frames*a.speed?(triggerAlive=!1,RC.removeSprite(a.sprite)):a.sprite.textureX=a.textureX+QMATH.floor(a.timer/a.speed);break;case TRIGGERS.openDoor:if(a.wait)a.wait--;else switch(a.status){case 2:var p=a.tile.mapTile[POS_open];p>0?(p-=M)<0&&(p=0):(a.tile.isOpen=!1,a.tile.isBusy=!1,triggerAlive=!1,delete a.tile.trigger),a.tile.mapTile[POS_open]=p;break;case 1:for(var d=!0,m=0;m<Z;m++)N=z[m],SPRITE.isColliding(N.sprite,a)&&(d=!1);d&&(a.status=2);break;default:var p=a.tile.mapTile[POS_open];p<1?((p+=M)>1&&(p=1),a.tile.mapTile[POS_open]=p):(a.tile.isOpen=!0,a.status=1,a.wait=A.doorOpeningTime)}break;case TRIGGERS.pickObject:if(a.wait)a.wait--;else{var $=0;if(a.sprite.vMove>-.3){for(var m=0;m<Z;m++)if(!(N=z[m]).fake&&!N.isDead&&SPRITE.isColliding(N.sprite,a.sprite)){$=N;break}}a.spawning?$||(a.spawning=!1):$?(a.mod.weapon&&at($,a.mod.weapon),ae(e)):(a.sprite.visible=!0,a.shadow&&(a.shadow.visible=!0))}}!triggerAlive&&(L.splice(e,1),e--)}else A.gameClosed||(P=0,H=100,A.gameClosed=!0,eG("onGameEnd",[A,z]));for(var m=0;m<Z;m++){var b=(N=z[m]).camera;if(N.playing){var y=N.sprite,k=N.weapon,w=0,x=0,S=0;if(N.isLocal&&(N.cameraLight>.01?N.cameraLight*=N.cameraLightRamp:N.cameraLight=0,N.recoilTimer&&N.recoilTimer--,N.particles.frame()),N.isDead){var T=QMATH.floor((N.isDead-1)/3);N.pain=l,N.fallTimer&&(N.fallTimer--,y.z=N.fallHeight-N.fallTimer/c*N.fallHeight),N.killedBy&&SPRITE.setAngle(N.sprite,TRIGO.getAngleTo(N.sprite.x,N.sprite.y,N.killedBy.sprite.x,N.killedBy.sprite.y)),y.aimable=!1,y.orient=!1,y.textureY=6,T<5&&(y.textureX=T),N.isDead++,N.isDead>i&&(N.isKicked?as(N):A.gameRunning&&af(N,-1,-1,-1))}if(!N.isDead&&!N.waitRespawn){if(A.gameRunning){var R=GAMECONTROLS[N.controller];if(R){var X=0,O=R[N.actionButton]>0?A.aimRatio:1;if(w=k&&O<1?k.aimSpeed:0,k&&N.ammo&&!N.weaponReloading&&(k.canHoldTrigger&&R[N.fireButton]>0||1==R[N.fireButton])){var K=y.x-.8*QMATH.cos(-y.angle),q=y.y+.8*QMATH.sin(-y.angle);if(k.fireSpark&&ez(K,q,0,eE[k.fireSpark],0),k.shakeTime&&eQ(N,k.shakeStrength,QMATH.ceil(k.shakeTime*FPS)),ea&&k.rumble&&CONTROLS.vibrate(N.controller,k.rumble),h.flashes&&(N.cameraLight=k.cameraLight,N.cameraLightRamp=k.cameraLightRamp),k.isRay){for(var o=!0,j=k.smokeCount,U=k.aimCount,s=b.aiming.length-1;s>=0;s--){var Q=b.aiming[s];if(ah(y,k,Q)){o=!1;var J=TRIGO.getDistance(y.x,y.y,Q.x,Q.y),ee=QMATH.ceil(k.damage*k.damageRatio/J);if(ee>k.damage&&(ee=k.damage),h.trails&&k.bulletTrail&&eZ(K,q,Q.x,Q.y,k.bulletTrail,eE[k.bulletTrailSpark]),a$(N,Q.player,ee,k.fragSymbol),U--,j--,!U)break}}for(var e=0;e<j;e++){var er=eO(y.x,y.y,y.angle+k.angle-QMATH.random()*k.angle*2,.2,10,eV);h.trails&&k.bulletTrail?eZ(K,q,er.x,er.y,k.bulletTrail,eE[k.bulletTrailSpark]):er.miss||ez(er.x,er.y,.1-.2*QMATH.random(),eE.smoke,0)}o&&eG("onPlayerMissed",[A,N])}k.isBullet?e2(y.x,y.y,y.angle,2*y.width,eP[k.bullet],N,k.fragSymbol):k.isMelee&&V.forEach(e=>{e!=N&&!e.isDead&&TRIGO.getDistance(K,q,e.sprite.x,e.sprite.y)<k.distance&&a$(N,e,k.damage,k.fragSymbol)}),N.recoilTimer=QMATH.ceil(f*k.recoil),N.weaponAnimate=!0,N.weaponAnimationFrame=0,N.weaponFrame=0,N.weaponReloading=QMATH.ceil(k.reloadTime*Y),N.weaponSpriteAnimationSpeed=QMATH.ceil(k.spriteAnimationSpeed*Y),N.weaponSpriteAnimationFrames=QMATH.ceil(k.spriteAnimationFrames*Y),N.ammo-=k.ammoPerShot,ad(N,g,k),eG("onPlayerFire",[A,N]),N.ammo<=0&&(N.ammo=0)}if(1==R[N.actionButton]){var et=SPRITE.getTileInFront(y),en=e1(et[0],et[1]);if(en.isDoor){var eo=eG("onPlayerOpenDoor",[A,N,et[0],et[1]]);en.isBusy||eo||ab(et)}}var es=R.strafe>0,el=0;if(!es&&(R.rotateRight>0&&(el=-F),R.rotateLeft>0&&(el=F)),R.rotateAxis){var ec=R.rotateAxis[0];QMATH.abs(ec)>C&&((el=-((ec-C)/W)*B)>B&&(el=B),el<-B&&(el=-B))}if(R.moveAxis){var ec=QMATH.sqrt(R.moveAxis[1]*R.moveAxis[1]+R.moveAxis[0]*R.moveAxis[0]);ec>C&&(X=1,N.move.speed=(ec-C)/W*N.maxSpeed*O,N.move.speed>N.maxSpeed&&(N.move.speed=N.maxSpeed),N.move.angle=QMATH.atan2(-R.moveAxis[0],-R.moveAxis[1])+y.angle)}R.aimPointer&&(el=-R.aimPointer[0]*G),el&&SPRITE.rotateBy(y,el*O);var ep=es?R.moveForward>0:R.strafeForward>0,eg=es?R.moveBackward>0:R.strafeBackward>0,eu=es?R.rotateRight>0:R.strafeRight>0,ef=es?R.rotateLeft>0:R.strafeLeft>0;ep||eg||ef||eu?(ep>0?(X=1,eu?N.move.angle=y.angle+ANGLE_UPRIGHT:ef?N.move.angle=y.angle+ANGLE_UPLEFT:N.move.angle=y.angle+ANGLE_UP):eg>0?(X=1,eu?N.move.angle=y.angle+ANGLE_DOWNRIGHT:ef?N.move.angle=y.angle+ANGLE_DOWNLEFT:N.move.angle=y.angle+ANGLE_DOWN):eu>0?(X=1,N.move.angle=y.angle+ANGLE_RIGHT):ef>0&&(X=1,N.move.angle=y.angle+ANGLE_LEFT),X&&(N.move.speed=N.maxSpeed*O)):R.moveForward>0?(X=1,N.move.speed=N.maxSpeed*O,N.move.angle=y.angle):R.moveBackward>0&&(X=1,N.move.speed=-N.maxSpeed*O,N.move.angle=y.angle),N.tile.jumpSpeed?(N.move.speed=0,N.current.speed=N.tile.jumpSpeed/Y):N.tile.slideControl?(N.weaponWave=0,N.weaponWaveRatio=0,a_(N.current,N.current,N.move.angle,N.move.speed/N.tile.slideControl,N.maxSpeed*N.tile.slideMaxSpeed),!X&&N.tile.friction&&(N.current.speed*=N.tile.friction),N.move.speed=0):(!X&&N.move.speed&&(X=1,N.move.speed*=N.friction,.001>QMATH.abs(N.move.speed)&&(N.move.speed=0)),X?(N.weaponWave=(N.weaponWave+_)%eh,N.weaponWaveRatio=QMATH.abs(N.move.speed/N.maxSpeed),N.current.angle=N.move.angle,N.current.speed=N.move.speed):(N.weaponWave=0,N.weaponWaveRatio=0,N.current.angle=0,N.current.speed=0)),N.tile.friction&&(N.current.speed*=N.tile.friction),N.tile.dust&&N.current.speed&&(N.dustTimer?N.dustTimer--:(N.dustTimer=QMATH.ceil(N.tile.dustTime*Y),ez(y.x,y.y,0,eE[N.tile.dust],0,N))),.001>QMATH.abs(N.current.speed)&&(N.current.speed=0),void 0!==N.tile.applyAngle?a_(N.current,N.apply,N.tile.applyAngle,N.tile.applySpeed,N.maxSpeed):(N.apply.angle=N.current.angle,N.apply.speed=N.current.speed),h.weaponDrift&&(el<0?N.weaponAngle<eA[1]&&(N.weaponAngle+=I*(N.weaponAngle<0?2:1)):el>0?N.weaponAngle>eA[0]&&(N.weaponAngle-=I*(N.weaponAngle>0?2:1)):QMATH.abs(N.weaponAngle)<I?N.weaponAngle=0:N.weaponAngle>0?N.weaponAngle-=I:N.weaponAngle+=I),N.walking=X;var n=SPRITE.advanceBy(y,N.apply.angle,N.apply.speed,eq,e5);n&&N.tile.bounciness&&av(N.current,n,N.tile.bounciness)}if(N.isLocal){if(E%u==0&&N.tile.onwalk&&N.tile.onwalk.damage&&a$(0,N,N.tile.onwalk.damage,SUICIDE_SYMBOL),N.lastTeleport)SPRITE.isColliding(y,D[N.lastTeleport].sprite)||(N.lastTeleport=0);else for(var t in D)if(SPRITE.isColliding(y,D[t].sprite)){var e_=D[t].data.gotoTeleport;N.lastTeleport=e_,ei&&CONTROLS.vibrate(N.controller,eS),ao(N,D[e_].sprite.x,D[e_].sprite.y,D[e_].sprite.angle),z.forEach(e=>{e.id!=N.id&&!e.isDead&&SPRITE.isColliding(y,e.sprite)&&am(e,N,TELEPORT_SYMBOL)});break}}}N.invulnerability?(N.invulnerability--,y.visible=N.invulnerability%2):y.visible=!0,N.shakeTime&&(N.shakeTime--,x=-N.shakeStrength+QMATH.random()*N.shakeStrength*2,S=-N.shakeStrength+QMATH.random()*N.shakeStrength*2),N.floating=N.floating=N.tile.jumpSpeed||-1==N.tile.walkable,N.damageAnimation?(N.damageAnimation--,y.textureX=7,y.textureY=6,y.orient=!1):(y.orient=!0,N.weaponSpriteAnimation?y.textureY=5:N.floating?y.textureY=2:N.walking?y.textureY=1+QMATH.floor(E/5%4):y.textureY=0),N.weaponSpriteAnimation&&N.weaponSpriteAnimation--,N.isLocal&&(N.weaponReloading&&N.weaponReloading--,k&&N.weaponAnimate&&(N.weaponFrame=1+QMATH.floor(N.weaponAnimationFrame/N.weaponSpriteAnimationSpeed),N.weaponAnimationFrame++,N.weaponAnimationFrame>N.weaponSpriteAnimationFrames&&(N.weaponFrame=0,N.weaponAnimate=!1,N.ammo||an(N))))}N.waitRespawn?(y.visible=!1,y.aimable=!1):(w?(N.aimPercent+=w,N.aimPercent>1&&(N.aimPercent=1)):N.aimPercent<.1?N.aimPercent=0:N.aimPercent*=.5,N.tileX=QMATH.floor(y.x),N.tileY=QMATH.floor(y.y),N.tile=e1(N.tileX,N.tileY),N.isLocal&&(b.setLight(N.cameraLight),b.setPosZ(-y.z),b.setPosX(y.x),b.setPosY(y.y),b.setPitch(x+y.pitch+.1*(N.recoilTimer/f)),b.setAngleRot(S+y.angle),b.setDirX(-1-(k.aimScale||0)*N.aimPercent)))}else if(N.isLocal){if(A.gameRunning){if(N.watchPlayer&&!N.watchPlayer.isDead&&N.watchTime)N.watchTime--;else{N.watchOn=!1;for(var t=0;t<Z;t++)if(N.watchPlayerId=(N.watchPlayerId+1)%Z,N.watchPlayer=z[N.watchPlayerId],!N.watchPlayer.isLocal&&!N.watchPlayer.isDead){N.watchOn=!0,N.watchTime=ey;break}}N.watchOn&&(b.setLight(0),b.setPosZ(0),b.setPosX(N.watchPlayer.sprite.x),b.setPosY(N.watchPlayer.sprite.y),b.setPitch(0),b.setAngleRot(N.watchPlayer.sprite.angle))}else N.watchOn=!1}}!A.gameRunning||(eG("onFrame",[A]),e$&&!NETPLAY.isMaster||--em||(em=FPS,eG("onSecondPassed",[A]),e$&&NETPLAY.broadcastEvent([10])))}FRAGNOAUDIO=["speak_fragno0"],FRAGTEXT=["FRAGGED","KILLED","ERASED","DELETED","REMOVED","SCRAPPED"],NOTILE={},READYGOSCALE=3,NOTICETEXTY=(NOTICEY=QMATH.floor(SCREEN_HEIGHT-1.5*FONT.tileHeight))+QMATH.floor(FONT.tileHeight/2),ANGLE_UP=0,ANGLE_DOWN=1*ev,ANGLE_DOWNLEFT=2*ev*(3/8),ANGLE_DOWNRIGHT=2*ev*(5/8),ANGLE_LEFT=2*ev*(2/8),ANGLE_RIGHT=2*ev*(6/8),ANGLE_UPLEFT=2*ev*(1/8),ANGLE_UPRIGHT=2*ev*(7/8),this.initialize=function(){},this.show=function(N){h=N.settings,TRANSITION.start(),em=FPS,e$=NETPLAY.isEnabled,X=0,H=0,E=0,s=3*FPS,Y=QMATH.ceil(FPS/((h.gameSpeed+1)*.23)),P=e=2*FPS,a=FPS,r=3*FPS,i=2*FPS,t=5*Y,n=2*FPS,o=1.5*FPS,MESSAGEZOOM_TIME=QMATH.ceil(.1*o),l=FPS,p=FPS,TELEPORTINVULNERABILITY_TIME=Y,c=QMATH.ceil(i/2),d=QMATH.ceil(FPS/25),m=QMATH.ceil(FPS/16),$=QMATH.ceil(FPS/4),g=QMATH.ceil(Y/4),u=QMATH.ceil(Y/2),f=QMATH.ceil(Y/3),_=1.6*ev/Y;var en=3*Y;O=5/Y,M=1.5/Y,I=eA[1]/Y*2,v=1.5/Y,b=h.reticleColor?PALETTE[PALETTEINDEX[h.reticleColor-1]]:0,B=ev*((h.analogRotationSpeed+1)*.1)/Y,F=ev*((h.buttonRotationSpeed+1)*.1)/Y,G=4e-4*(h.mouseSensitivity+1),Z=(z=DOM.clone(N.players)).length,K=0,z.forEach((e,a)=>{e.isLocal&&(K++,eg=e,eu="P"+a+"_")}),1!=K&&(eg=0),V=[];var eh=K>2?HSCREEN_WIDTH:SCREEN_WIDTH,eb=1==K?SCREEN_HEIGHT:HSCREEN_HEIGHT;switch(waveHeight=QMATH.ceil(K>2?HSCREEN_WIDTH/64:HSCREEN_WIDTH/32),waveWidth=QMATH.ceil(K>2?HSCREEN_HEIGHT/66:HSCREEN_HEIGHT/40),K){case 1:messageScale=2.3;break;case 2:messageScale=1.8;break;default:messageScale=1.3}var ey=2==K?1.32:.66;switch(eo='Hold "'+CONTROLS.buttonToLabel(CONTROLTYPE_KEYBOARD,INPUTTYPE_KEY,CONTROLSSETTINGS.KEYBOARD.systemCancel)+'" key or cancel button to quit',function e(a,r){for(var t in A={players:z,shootables:V,freepoints:q,netEnabled:e$,localPlayer:eg,netMaster:!e$||NETPLAY.isMaster,gameRunning:!0,speedRatio:Y,FPS:FPS,PAIN_TIME:l,LOGLEVEL_WEAPONS:0,LOGLEVEL_FRAGS:10,LOGLEVEL_PLAYERFRAGS:20,LOGLEVEL_GAMEEVENTS:30,LOGLEVEL_IMPORTANT_GOOD:100,LOGLEVEL_IMPORTANT_BAD:150,LOGLEVEL_ENDGAME_GOOD:200,LOGLEVEL_ENDGAME_BAD:250,FONT:FONT,LIGHTS:LIGHTS,SPARKS:eE,GIBS:e8,DEAD_TIME:i,NETPLAY:NETPLAY,RC:RC,predictorPrepare:ej,predictorApply:eU,setDamageMultiplier:ap,giveInvulnerability:ac,showMarker:eJ,hideMarker:e9,solveNetId:eW,createNetId:eC,kickPlayer:al,endGame:ay,sendGameModeEvent:eB,broadcastGameModeEvent:eF,openDoor:ab,giveWeapon:at,removeWeapon:an,removeFromRadar:ar,addToRadar:aa,castRay:eO,bounce:av,addSpark:ez,sprayDamage:e4,giveDamage:a$,removeShootable:e6,checkObstacles:eq,checkBlocksFloor:e5,checkDroneWalkable:eN,checkBlocks:eK,checkWalls:eV,playEffect:e3,playAnnouncer:eM,triggerGameModeEvent:eG,playerLog:ai},r)A[t]=r[t];R=(T=a).length,eG("onGameModeSet",[A])}(N.modules,h),A.aimRatio=.15+.1*h.slowDown,A.doorOpeningTime=en,A.spawnpointsBag=[],A.radarDistance=(h.radarDistance+1)*5,A.radarAngle=0,et=0,e_={},h.music){case 0:ef=0;break;case 1:ef=SONGS[QMATH.floor(QMATH.random()*SONGS.length)];break;default:ef=SONGS[h.music-2]}C=.1*h.analogDeadZone,(W=(h.analogRange+1)*.1-C)<0&&(W=0),ei=0==h.vibrationMode,ea=0==h.vibrationMode,er=h.vibrationMode>=0,ed={};var ek=MAPLOADER.load(h.map,RC,z,A);A.mapData=ek,A.hotspots=ek.hotspots,w=ek.logicMap,x=ek.mapWidth,S=ek.mapHeight,k=ek.obstacles,D=ek.teleports,L=ek.triggers,y=ek.spawnpoints,q=ek.freepoints,ag(),es=[],el=0;for(var ew=0;ew<50;ew++){var ex=RC.prepareSprite({spriteTint:LIGHTS.secondary.tint});es.push({sprite:ex,trigger:{type:TRIGGERS.spark,sprite:ex}})}ec=[],ep=0;for(var ew=0;ew<20;ew++){var ex=RC.prepareSprite({spriteTint:LIGHTS.secondary.tint,width:.1,height:.1,spriteTint:LIGHTS.primary.tint});ec.push({sprite:ex,trigger:{type:TRIGGERS.gibs,sprite:ex}})}var e0=0;z.forEach((e,a)=>{for(var r in V.push(e),e.id=a,e.isKicked=!1,e.score=0,e.isHuman=!0,e.playing=!0,e.onHitGib="blood",e.onHitGibsCount=2,e.onKillGib="blood",e.onKillGibsCount=5,e.radarY=RADAR_PLAYER,e.base=y[e.id],e.aimPercent=0,e.shakeTime=0,e.shakeStrength=0,e.painTime=l,e.baseX=QMATH.floor(e.base.sprite.x),e.baseY=QMATH.floor(e.base.sprite.y),e.effectOnDie=["die"],e.effectOnHurt=["hit0","hit1","hit2","hit3","hit4"],PLAYERSDATA[a])void 0==e[r]&&(e[r]=PLAYERSDATA[a][r]);if(e.sprite=RC.addSprite({player:e,textures:e.textures,textureX:2,textureY:1,hideFromCamera:a,spriteTint:LIGHTS.player.tint,spriteLight:LIGHTS.player.light,visible:!1}),e.isLocal){e.radar=[],e.lastTeleport=0,e.fireButton="fire",e.actionButton="action",e.defaultZ=0,e.defaultPitch=0,e.defaultFriction=e.friction,e.friction=.7,e.camera=new RC.Camera({w:eh,h:eb,planeY:ey,id:a}),e.cameraScreenWidth=eh,e.cameraScreenHeight=eb,e.cameraRenderY=e0%2*e.cameraScreenHeight,e.cameraRenderX=QMATH.floor(e0/2)*e.cameraScreenWidth,e.logX=e.cameraRenderX+QMATH.floor(e.cameraScreenWidth/2),e.logY=e.cameraRenderY+e.cameraScreenHeight-2-QMATH.floor(FONT.tileHeight/2),e.watchX=e.cameraRenderX+QMATH.floor(e.cameraScreenWidth/2),e.watchY=e.cameraRenderY+e.cameraScreenHeight-2*FONT.tileHeight-2,e.messageX=e.cameraRenderX+QMATH.floor(e.cameraScreenWidth/2),e.messageY=e.cameraRenderY+QMATH.floor(.29*e.cameraScreenHeight),e.messageScale=messageScale,e.fallHeight=.4,e.reticleX=QMATH.floor(e.cameraRenderX+e.cameraScreenWidth/2)-1,e.reticleY=QMATH.floor(e.cameraRenderY+e.cameraScreenHeight/2)-1,e.particles=new Particles(K>2?20:40,e.cameraRenderX,e.cameraRenderY,eh,eb),e.radarCX=QMATH.floor(e.cameraRenderX+e.cameraScreenWidth/2)-4,e.radarCY=QMATH.floor(e.cameraRenderY+e.cameraScreenHeight/2)-4,e.radarSize=QMATH.floor(.3*QMATH.min(e.cameraScreenWidth,e.cameraScreenHeight));var i=QMATH.floor(QMATH.min(e.cameraScreenWidth/WEAPONSSPRITES.tileWidth,e.cameraScreenHeight/WEAPONSSPRITES.tileHeight));e.weaponWidth=WEAPONSSPRITES.tileWidth*i,e.weaponHeight=WEAPONSSPRITES.tileHeight*i,e.weaponY=e.cameraRenderY+e.cameraScreenHeight-e.weaponHeight+i,e.weaponAngle=0,e.weaponTilt=eb,e.aimMovement=QMATH.ceil(eb/15),e0++}af(e,-1,-1,-1,!0),eG("onCreatePlayer",[A,e])}),h.radarPolicy>=3&&z.forEach((e,a)=>{z.forEach((r,i)=>{r.id!=a&&aa(r,e)})}),j=3==K,U=eh,Q=eb,J=eh,ee=eb,eG("onMatchBegin",[A])},this.frame=function(){switch(e$&&NETPLAY.startFrame(z,ej,eU,eq,e5),E=(E+1)%400,H){case 0:P==e&&(eM("speak_ready"),h.guiParticles&&TRANSITION.particles.addParticlesCluster(40,HSCREEN_WIDTH,HSCREEN_HEIGHT,0,1,PALETTE.YELLOW)),!e$||NETPLAY.isMaster?P?P--:(P=a,H++,e$&&NETPLAY.broadcastEvent([11])):P=1;break;case 1:P==a&&(eM("speak_go"),ef&&AUDIOPLAYER.playMusic(ef.id),h.guiParticles&&TRANSITION.particles.addParticlesCluster(40,HSCREEN_WIDTH,HSCREEN_HEIGHT,0,0,PALETTE.YELLOW)),P?P--:H++,aw();break;case 2:aw();break;case 100:if(TRANSITION.isFree){if(0==P)eY(),P=1;else{var r=!0;if(SYSTEMCONTROLS.cancel)r=!0;else for(var i=0;i<Z;i++)if((N=z[i]).controller&&(!GAMECONTROLS[N.controller]||!GAMECONTROLS[N.controller].fire)){r=!1;break}r?X++:X=0,X>=s&&TRANSITION.end(A)}aw()}break;case 200:eY()}if(H<100&&(SYSTEMCONTROLS.cancel>0?++X>=s&&ak():X=0),e$){var t=NETPLAY.endFrame(z);t&&t.forEach(e=>{switch(e[0]){case 1:a$(eW(e[1]),eW(e[2]),e[3],e[4],!0);break;case 2:ez(e[1],e[2],e[3],eE[e[4]],e[5],eW(e[6]),!0);break;case 3:e2(e[1],e[2],e[3],e[4],eP[e[5]],eW(e[6]),e[7],e[8],!0);break;case 4:ae(e[1],!0);break;case -1:ak();break;case 6:ab(e[1],!0);break;case 5:ai(eW(e[1]),e[2],e[3],!0);break;case 7:am(eW(e[1]),eW(e[2]),e[3],!0);break;case 8:eZ(e[1],e[2],e[3],e[4],e[5],eE[e[6]],!0);break;case 9:au(e[1]);break;case 10:eG("onSecondPassed",[A]);break;case 11:P=a,H=1;break;case 12:e[2].unshift(A),eG(e[1],e[2]);break;case 13:ay(!0);break;case 14:ac(eW(e[1]),e[2],!0);break;case 20:ap(eW(e[1]),e[2],!0);break;case 16:ad(eW(e[1]),e[2],WEAPONS[e[3]],!0);break;case 15:af(eW(e[1]),e[2],e[3],e[4],e[5],!0);break;case 17:al(eW(e[1]),!0);break;case 18:ao(eW(e[1]),e[2],e[3],e[4],!0);break;case 19:var r=ed[e[1]];r&&(r.exploded=!0,r.nonet=!0)}}),NETPLAY.flushFrame()}return TRANSITION.getState()},this.render=function(e){switch(function e(a){A.gameRunning&&RC.tick();for(var r=0;r<Z;r++){var i=(N=z[r]).camera,t=N.weapon;if(!N.fake){if(N.playing){if(i.render(),i.blit(a,N.cameraRenderX,N.cameraRenderY),N.invulnerability){var s=.7+.3*QMATH.sin_(N.invulnerability/2);CANVAS.fillRect(a,ek,s,N.cameraRenderX,N.cameraRenderY+N.cameraScreenHeight-4,N.cameraScreenWidth,4),CANVAS.fillRect(a,ek,s,N.cameraRenderX,N.cameraRenderY,N.cameraScreenWidth,4),CANVAS.fillRect(a,ek,s,N.cameraRenderX,N.cameraRenderY+4,4,N.cameraScreenHeight-8),CANVAS.fillRect(a,ek,s,N.cameraRenderX+N.cameraScreenWidth-4,N.cameraRenderY+4,4,N.cameraScreenHeight-8)}if(t){var c=QMATH.sin(N.weaponWave)*waveHeight*N.weaponWaveRatio,d=QMATH.abs(QMATH.sin(N.weaponWave+eb))*waveWidth*N.weaponWaveRatio;CANVAS.blit(a,WEAPONSSPRITES.node,0,0,N.weaponAngle,1,1+.5*N.aimPercent+N.recoilTimer/f,0,N.weaponFrame*WEAPONSSPRITES.tileWidth,t.spriteY*WEAPONSSPRITES.tileHeight,WEAPONSSPRITES.tileWidth,WEAPONSSPRITES.tileHeight,N.weaponX+c,QMATH.floor(N.weaponY+QMATH.abs(N.weaponAngle*N.weaponTilt)+N.aimMovement*t.aimScale*N.aimPercent+d),N.weaponWidth,N.weaponHeight),b&&(t.reticle||A.reticleMode)&&!N.weaponReloading&&CANVAS.fillRect(a,b,1,QMATH.floor(N.reticleX+c),QMATH.floor(N.reticleY+d),2,2)}N.pain&&(CANVAS.fillRect(a,ew,N.pain/l*.7,N.cameraRenderX,N.cameraRenderY,N.cameraScreenWidth,N.cameraScreenHeight),N.pain--),N.teleportTimer&&(CANVAS.fillRect(a,ex,N.teleportTimer/p*1,N.cameraRenderX,N.cameraRenderY,N.cameraScreenWidth,N.cameraScreenHeight),N.teleportTimer--),N.radar.forEach(e=>{var r=TRIGO.getDistance(N.sprite.x,N.sprite.y,e.sprite.x,e.sprite.y);if(r<(e.radarRange||A.radarDistance)){var i=TRIGO.getAngleTo(N.sprite.x,N.sprite.y,e.sprite.x,e.sprite.y)-N.sprite.angle+A.radarAngle,t=N.radarSize*QMATH.sin(i),n=N.radarSize*QMATH.cos(i);CANVAS.blit(a,HUD.node,0,0,0,1,1,0,r<3?121:r<6?125:129,e.radarY,4,4,QMATH.floor(N.radarCX-t),QMATH.floor(N.radarCY-n),4,4)}}),CANVAS.print(a,FONT,N.fontColor,N.cameraRenderX+2,N.cameraRenderY+N.cameraScreenHeight-FONT.tileHeight-2,HEALTH_SYMBOL+N.health),1!=N.damageMultiplier&&CANVAS.print(a,FONT,2&QMATH.floor(E/m)?N.fontColor:FONTPALETTE.WHITE,N.cameraRenderX+2,N.cameraRenderY+N.cameraScreenHeight-3*FONT.tileHeight-1,"DMG x"+N.damageMultiplier),t&&CANVAS.print(a,FONT,N.fontColor,N.cameraRenderX+2,N.cameraRenderY+N.cameraScreenHeight-2*FONT.tileHeight-1,AMMO_SYMBOL+N.ammo)}else N.watchOn?(i.render(),i.blit(a,N.cameraRenderX,N.cameraRenderY),CANVAS.printCenter(a,FONT,N.watchPlayer.fontColor,N.watchX,N.watchY,"Watch "+N.watchPlayer.label)):CANVAS.fillRect(a,PALETTE.DARKPURPLE,1,N.cameraRenderX,N.cameraRenderY,N.cameraScreenWidth,N.cameraScreenHeight);eG("onDrawHud",[A,N,a,N.cameraScreenWidth,N.cameraScreenHeight]),N.particles.render(a),N.log&&(CANVAS.printCenter(a,FONT,FONTPALETTE.WHITE,N.logX,N.logY,N.log),N.logTimer++,N.logTimer>n&&(N.log=0)),N.message&&(CANVAS.printCenter(a,FONT,2&QMATH.floor(E/m)?N.messageColor1:N.messageColor2,N.messageX,N.messageY,N.message,0,0,0,1,N.messageTimer<MESSAGEZOOM_TIME?N.messageScale*(N.messageTimer/MESSAGEZOOM_TIME)||.01:N.messageScale),N.messageTimer<o?N.messageTimer++:N.messageVolatile&&(N.message=0))}}j&&CANVAS.fillRect(a,PALETTE.BLACK,1,U,Q,J,ee)}(e),H){case 0:CANVAS.printCenter(e,FONT,2&QMATH.floor(E/m)?FONTPALETTE.YELLOW:FONTPALETTE.WHITE,HSCREEN_WIDTH,HSCREEN_HEIGHT,"READY",0,0,0,1,READYGOSCALE),CANVAS.fillRect(e,PALETTE.BLACK,1,0,NOTICEY,SCREEN_WIDTH,FONT.tileHeight),CANVAS.printCenter(e,FONT,FONTPALETTE.WHITE,HSCREEN_WIDTH,NOTICETEXTY,eo);break;case 1:CANVAS.printCenter(e,FONT,2&QMATH.floor(E/d)?FONTPALETTE.YELLOW:FONTPALETTE.WHITE,HSCREEN_WIDTH,HSCREEN_HEIGHT,"GO",0,0,0,1,READYGOSCALE);break;case 100:X||(CANVAS.fillRect(e,PALETTE.BLACK,1,0,NOTICEY,SCREEN_WIDTH,FONT.tileHeight),CANVAS.printCenter(e,FONT,FONTPALETTE.WHITE,HSCREEN_WIDTH,NOTICETEXTY,"All Players hold fire to quit."))}X&&(CANVAS.fillRect(e,PALETTE.BLACK,1,0,NOTICEY,SCREEN_WIDTH,FONT.tileHeight),CANVAS.fillRect(e,PALETTE.RED,1,0,NOTICEY,QMATH.floor(SCREEN_WIDTH*(X/s)),FONT.tileHeight),CANVAS.printCenter(e,FONT,FONTPALETTE.WHITE,HSCREEN_WIDTH,NOTICETEXTY,"Quitting game in "+QMATH.ceil((s-X)/FPS)+"sec...")),TRANSITION.render(e)}}
+function Game() {
+
+	var _DEBUG=false; // Set true for debug & light editor
+	var _PACKETS=0;
+
+	const
+		PI=QMATH.PI,
+		PI2=PI*2,
+		PI_2=PI/2,
+
+		// Netplay
+		NETEVENT_ABORT=-1,
+		NETEVENT_GIVEDAMAGE=1,
+		NETEVENT_ADDSPARK=2,
+		NETEVENT_ADDBULLET=3,
+		NETEVENT_PICKUP=4,
+		NETEVENT_PLAYERLOG=5, // Unused by the game ATM
+		NETEVENT_OPENDOOR=6,
+		NETEVENT_KILLPLAYER=7,
+		NETEVENT_ADDSPARKLINE=8,
+		NETEVENT_USEDSPAWNPOINT=9,
+		NETEVENT_SECONDPASSED=10,
+		NETEVENT_GO=11,
+		NETEVENT_GAMEMODEEVENT=12,
+		NETEVENT_ENDGAME=13,
+		NETEVENT_GIVEINVULNERABILITY=14,
+		NETEVENT_RESPAWNPLAYER=15,
+		NETEVENT_FIRES=16,
+		NETEVENT_KICKPLAYER=17,
+		NETEVENT_TELEPORTPLAYERAT=18,
+		NETEVENT_EXPLODEBULLET=19,
+		NETEVENT_SETDAMAGEMULTIPLIER=20,
+		
+		// Log levels
+		LOGLEVEL_WEAPONS=0,
+		LOGLEVEL_FRAGS=10,
+		LOGLEVEL_PLAYERFRAGS=20,
+		LOGLEVEL_GAMEEVENTS=30,
+		LOGLEVEL_IMPORTANT_GOOD=100,
+		LOGLEVEL_IMPORTANT_BAD=150,
+		LOGLEVEL_ENDGAME_GOOD=200,
+		LOGLEVEL_ENDGAME_BAD=250,
+
+		// Times
+		PLAYERWATCH_TIME=FPS*5,
+
+		// Colors	
+		INVULNERABILITY_COLOR=PALETTE.WHITE,
+		PAIN_ALPHA=0.7,
+		PAIN_COLOR=PALETTE.RED,
+		TELEPORT_ALPHA=1,
+		TELEPORT_COLOR=PALETTE.GREEN,
+
+		// Audio
+		AUDIO_DISTANCE=15,
+		AUDIO_NEARDISTANCE=0.2,
+
+		// Sizes
+		SPARK_VERTICALRANGE=0.1,
+		SPARKPOOL_SIZE=50,
+		GIBPOOL_SIZE=20,
+		RECOILSIZE=0.10,
+		PICKABLE_HEIGHT=-0.3,
+
+		// Vibrations
+		VIBRATE_HIT={duration:100,weakMagnitude:0.75,strongMagnitude:0.75},
+		VIBRATE_TELEPORT={duration:100,weakMagnitude:0.75,strongMagnitude:0.75},
+		VIBRATE_DEATH={duration:500,weakMagnitude:0.75,strongMagnitude:0.75},
+
+		// Tiles
+		TILEDEFAULT={blockable:0,walkable:0,droneBlockable:1},
+
+		// Angle
+		WEAPONANGLE_RANGE=[-0.05,0.05],
+
+		// Sparks
+		SPARKS={
+			teleport:{
+				id:"teleport",
+				textures:SPRITETEXTURES,
+				textureX:0,
+				textureY:1,
+				frames:4,
+				speed:0.10
+			},
+			explosion:{
+				id:"explosion",
+				textures:SPRITETEXTURES,
+				textureX:8,
+				textureY:2,
+				frames:3,
+				speed:0.20
+			},
+			smoke:{
+				id:"smoke",
+				textures:SPRITETEXTURES,
+				textureX:7,
+				textureY:1,
+				frames:3,
+				speed:0.05
+			},
+			slowSmoke:{
+				id:"slowSmoke",
+				textures:SPRITETEXTURES,
+				textureX:7,
+				textureY:1,
+				frames:3,
+				speed:0.20
+			},
+			mud:{
+				id:"mud",
+				textures:SPRITETEXTURES,
+				textureX:3,
+				textureY:3,
+				frames:3,
+				speed:0.05			
+			},
+			splash:{
+				id:"splash",
+				textures:SPRITETEXTURES,
+				textureX:4,
+				textureY:6,
+				frames:3,
+				speed:0.05			
+			},
+			track:{
+				id:"track",
+				textures:SPRITETEXTURES,
+				textureX:0,
+				textureY:6,
+				frames:1,
+				speed:5,
+				tint:10,
+				light:1.2,
+				sparkByPlayer:true
+			}
+		},
+
+		// Bullets
+		BULLETS={
+			rocket:{
+				id:"rocket",
+				textures:SPRITETEXTURES,
+				textureY:2,
+				textureX:0,
+				damageRatio:0.5,
+				maxDistance:1,
+				damage:180,
+				speed:8,
+				z:0,
+				spark:"explosion",
+				sound:"explosion",
+				spriteFloat:0.1,
+				spriteFloatSpeed:5,
+				trail:"slowSmoke",
+				trailTime:0.1,
+				orient:true,
+				time:10,
+				width:0.2,
+				height:0.2,
+				safeTimer:0.5,
+			},
+			grenade:{
+				id:"grenade",
+				textures:SPRITETEXTURES,
+				textureY:5,
+				textureX:6,
+				damageRatio:0.5,
+				maxDistance:1,
+				damage:180,
+				spark:"explosion",
+				sound:"explosion",
+				trail:"slowSmoke",
+				trailTime:0.1,
+				orient:false,
+				time:6,
+				speed:7.78,
+				speedZ:-0.90,
+				z:-0.5,
+				zGravity:0.24,
+				bounciness:1,
+				bouncinessZ:0.5,
+				floorPosition:0,
+				safeTimer:0.5,
+				blink:true,
+				width:0.4,
+				height:0.4
+			}
+		},
+
+		// Gibs
+		GIBS={
+			metal:{
+				id:"metal",
+				time:3,
+				textures:SPRITETEXTURES,
+				textureY:5,
+				textureX:0,
+				speedFrom:0.60,
+				speedSize:1.20,
+				speedZFrom:-0.60,
+				speedZSize:-1.20,
+				zGravity:0.24,
+				bounciness:0.5,
+				variants:2,
+				textureXFloor:2,
+				floorPosition:0.5,
+				tint:0
+			},
+			blood:{
+				id:"blood",
+				time:6,
+				textures:SPRITETEXTURES,
+				textureY:5,
+				textureX:3,
+				speedFrom:0.60,
+				speedSize:1.20,
+				speedZFrom:-1.80,
+				speedZSize:-3.00,
+				zGravity:1.20,
+				bounciness:0,
+				variants:2,
+				textureXFloor:5,
+				floorPosition:0.5,
+				tint:100
+			}
+		},
+		
+		// Announcer
+		ANNOUNCER={
+			speak_youaretheone:ANNOUNCER_GAMEMODEFLOW,
+			speak_flagback:ANNOUNCER_GAMEMODEFLOW,
+			speak_flaglost:ANNOUNCER_GAMEMODEFLOW,
+			speak_flagtaken:ANNOUNCER_GAMEMODEFLOW,
+			speak_pointscored:ANNOUNCER_GAMEMODEFLOW,
+			speak_bloodlust:ANNOUNCER_GAMEMODEFLOW,
+
+			speak_gameover:ANNOUNCER_MATCHFLOW,
+			speak_cleared:ANNOUNCER_MATCHFLOW,
+			speak_go:ANNOUNCER_MATCHFLOW,
+			speak_ready:ANNOUNCER_MATCHFLOW,
+			
+			speak_fragno0:ANNOUNCER_KILLS,
+
+			speak_fragyes0:ANNOUNCER_KILLS,
+			speak_fragyes1:ANNOUNCER_KILLS,
+			speak_fragyes2:ANNOUNCER_KILLS,
+			speak_fragyes3:ANNOUNCER_KILLS,
+			speak_fragyes4:ANNOUNCER_KILLS,
+			speak_fragyes5:ANNOUNCER_KILLS,
+
+			speak_suicide:ANNOUNCER_KILLS,
+
+			speak_machinegun:ANNOUNCER_GAMEPLAY,
+			speak_pistol:ANNOUNCER_GAMEPLAY,
+			speak_knife:ANNOUNCER_GAMEPLAY,
+			speak_rocketlauncher:ANNOUNCER_GAMEPLAY,
+			speak_shotgun:ANNOUNCER_GAMEPLAY,
+			speak_sniper:ANNOUNCER_GAMEPLAY,
+			speak_grenade:ANNOUNCER_GAMEPLAY,
+
+			speak_countdown10:ANNOUNCER_MATCHFLOW,
+			speak_countdown9:ANNOUNCER_MATCHFLOW,
+			speak_countdown8:ANNOUNCER_MATCHFLOW,
+			speak_countdown7:ANNOUNCER_MATCHFLOW,
+			speak_countdown6:ANNOUNCER_MATCHFLOW,
+			speak_countdown5:ANNOUNCER_MATCHFLOW,
+			speak_countdown4:ANNOUNCER_MATCHFLOW,
+			speak_countdown3:ANNOUNCER_MATCHFLOW,
+			speak_countdown2:ANNOUNCER_MATCHFLOW,
+			speak_countdown1:ANNOUNCER_MATCHFLOW,
+			speak_countdown0:ANNOUNCER_MATCHFLOW,
+
+			speak_missioncleared:ANNOUNCER_MATCHFLOW,
+			speak_youfailed:ANNOUNCER_MATCHFLOW,
+			speak_newmission:ANNOUNCER_MATCHFLOW
+		},		
+		FRAGYESAUDIO=[
+			"speak_fragyes0","speak_fragyes1","speak_fragyes2","speak_fragyes3",
+			"speak_fragyes4","speak_fragyes5"
+		];
+		FRAGNOAUDIO=[
+			"speak_fragno0"
+		];
+		FRAGTEXT=[
+			"FRAGGED","KILLED","ERASED","DELETED","REMOVED","SCRAPPED"
+		];
+
+
+		// Tile status
+		NOTILE={},
+		
+		// Positions
+		READYGOSCALE=3,
+		NOTICEY=QMATH.floor(SCREEN_HEIGHT-FONT.tileHeight*1.5),
+		NOTICETEXTY=NOTICEY+QMATH.floor(FONT.tileHeight/2),
+
+		// Angles
+		ANGLE_UP=0,
+		ANGLE_DOWN=PI*2*(4/8),
+		ANGLE_DOWNLEFT=PI*2*(3/8),
+		ANGLE_DOWNRIGHT=PI*2*(5/8),
+		ANGLE_LEFT=PI*2*(2/8),
+		ANGLE_RIGHT=PI*2*(6/8),
+		ANGLE_UPLEFT=PI*2*(1/8),
+		ANGLE_UPRIGHT=PI*2*(7/8);
+
+	// Second times
+	var READY_TIME,
+		GO_TIME,
+		RESPAWN_TIME,
+		DEAD_TIME,
+		OBJECTRESPAWN_TIME,
+		LOG_TIME,
+		MESSAGE_TIME,
+		ABORT_TIME,
+		PAIN_TIME,
+		FALL_TIME,
+		TELEPORT_TIME,
+
+		// Sub-second times
+		FASTBLINK_TIME,
+		BLINK_TIME,
+		DAMAGE_TIME,
+		FIRINGSPRITE_TIME,
+		STEPPING_TIME,
+		RECOIL_TIME,
+	 	WEAPON_WAVESPEED,
+
+	 	// Forces
+	 	SPEEDZ_LIMIT;
+
+	// ---
+	// Settings
+	var settings,reticleColor;
+	// Map attributes
+	var spawnpoints,obstacles,blockable,logicMap,mapWidth,mapHeight;
+	// Game mode attributes
+	var gameMode,gameModeCount,gameModeData;
+	// Timers and triggers
+	var gameTimer,readyGoTimer,triggers,teleports,gameState,abortTimer;
+	// Game speed
+	var speedRatio,doorOpeningSpeed,maxMovementSpeed;
+	// Analog controller
+	var analogDeadZone,analogSensitivity,analogRange;
+	// Movement ratio
+	var analogRotationSpeed,buttonRotationSpeed,mouseSensitivity,weaponAngleSpeed;
+	// Player-related data
+	var players,playersCount,localPlayersCount,player,shootables,freepoints,drawPanel,drawPanelX,drawPanelY,drawPanelWidth,drawPanelHeight;
+	var vibrateOnWeapon,vibrateOnHit,vibrateOnTeleport;
+	// Announcer
+	var lastAnnounce,lastAnnouncePriority,quitNotice;
+	// Sparks pool
+	var sparksPool,sparkLast;
+	// Gibs pool
+	var gibsPool,gibLast;
+	// Bullets index
+	var bulletIndex;
+	// Timer
+	var secondTimer;
+	// Netplay
+	var netEnabled,localPlayer,localPlayerId;
+	// Music/audio
+	var music,effectsDistance;
+
+	// (Debug only)
+	function roundNumber(num) {
+		return QMATH.floor(num*1000)/1000;
+	}
+
+	// Misc
+	function getRandomString(set) {
+		return set[QMATH.floor(QMATH.random()*set.length)];
+	}
+
+	// Audio
+	function playMusic() {
+		if (music) AUDIOPLAYER.playMusic(music.id);
+	}
+	function stopMusic() {
+		AUDIOPLAYER.stopMusic();
+	}
+	function playEffect(id,x,y) {
+		if (settings.sfx) {
+			if ((x===undefined)||!localPlayer) AUDIOPLAYER.play(id);
+			else {
+				var distance=TRIGO.getDistance(
+					localPlayer.sprite.x,localPlayer.sprite.y,
+					x,y
+				);
+				if (
+					(distance<AUDIO_DISTANCE)&&( // Is in the hearing range and...
+						AUDIOPLAYER.audioIsEnded(id)|| // It's not playing or...
+						(distance<AUDIO_NEARDISTANCE)|| // Is near the player or...
+						(distance<effectsDistance[id])|| // Is nearer the already playing sound...
+						(effectsDistance[id]-distance<AUDIO_NEARDISTANCE) // The same audio is played nearby
+					)
+				) {
+					effectsDistance[id]=distance;
+					AUDIOPLAYER.play(id,false,AUDIOPLAYER.configuration.volume*(1-distance/AUDIO_DISTANCE));
+				}
+			}
+		}
+	}
+	function playAnnouncer(id) {
+		if (lastAnnounce&&AUDIOPLAYER.audioIsEnded(lastAnnounce)) lastAnnounce=0;
+		var priority=ANNOUNCER[id];
+		if (priority>settings.announcer&&(!lastAnnounce||(lastAnnouncePriority<=priority))) {
+			AUDIOPLAYER.stop(lastAnnounce);
+			AUDIOPLAYER.play(id);
+			lastAnnounce=id;
+			lastAnnouncePriority=priority;
+		}
+	}
+
+	// Logic-only raycaster
+	function castRay(x,y,angle,step,maxdistance,collisionchecker) {
+		var px=x,
+			py=y,
+			gx=-step*QMATH.cos_(angle),
+			gy=-step*QMATH.sin_(angle),
+			dist=0;
+
+		while (dist<maxdistance) {
+			if (collisionchecker(x,y)) return {x:px,y:py};
+			else {
+				px=x;
+				py=y;
+				x+=gx;
+				y+=gy;
+				dist+=step;
+			}
+		}
+
+		return {x:px,y:py,miss:true};
+	}
+
+	// Game flow specific
+
+	function createNetId(object) {
+		if (object==undefined) return -1;
+		else if (object.isHuman) return object.id;
+		else return object.id+10;
+	}
+	function solveNetId(id) {
+		if (id==-1) return undefined;
+		else if (id<10) return players[id];
+		else return triggerGameModeEvent("solveNetId",[gameModeData,id-10]);
+	}
+
+	function sendGameModeEvent(toplayer,event,args) {
+		if (netEnabled) NETPLAY.sendEventTo(toplayer,[NETEVENT_GAMEMODEEVENT,event,args])
+	}
+	function broadcastGameModeEvent(event,args) {
+		if (netEnabled) NETPLAY.broadcastEvent([NETEVENT_GAMEMODEEVENT,event,args]);
+	}
+	function triggerGameModeEvent(event,args) {
+		var ret,mode;
+		for (var i=0;i<gameModeCount;i++) {
+			mode=gameMode[i];
+			if (GAMEMODEMODULES[mode][event])
+				ret=ret||GAMEMODEMODULES[mode][event].apply(this,args);
+		}
+		return ret;
+	}
+	function setGameMode(ids,defaults) {
+		gameModeData={
+			players:players,
+			shootables:shootables,
+			freepoints:freepoints,
+			netEnabled:netEnabled,
+			localPlayer:localPlayer,
+			netMaster:!netEnabled||NETPLAY.isMaster,
+			gameRunning:true,
+			
+			// Constants
+			speedRatio:speedRatio,
+			FPS:FPS,
+			PAIN_TIME:PAIN_TIME,
+			LOGLEVEL_WEAPONS:LOGLEVEL_WEAPONS,
+			LOGLEVEL_FRAGS:LOGLEVEL_FRAGS,
+			LOGLEVEL_PLAYERFRAGS:LOGLEVEL_PLAYERFRAGS,
+			LOGLEVEL_GAMEEVENTS:LOGLEVEL_GAMEEVENTS,
+			LOGLEVEL_IMPORTANT_GOOD:LOGLEVEL_IMPORTANT_GOOD,
+			LOGLEVEL_IMPORTANT_BAD:LOGLEVEL_IMPORTANT_BAD,
+			LOGLEVEL_ENDGAME_GOOD:LOGLEVEL_ENDGAME_GOOD,
+			LOGLEVEL_ENDGAME_BAD:LOGLEVEL_ENDGAME_BAD,
+			FONT:FONT,
+			LIGHTS:LIGHTS,
+			SPARKS:SPARKS,
+			GIBS:GIBS,
+			DEAD_TIME:DEAD_TIME,
+			NETPLAY:NETPLAY,
+			RC:RC,
+
+			// Methods functions
+			predictorPrepare:predictorPrepare,
+			predictorApply:predictorApply,
+			setDamageMultiplier:setDamageMultiplier,
+			giveInvulnerability:giveInvulnerability,
+			showMarker:showMarker,
+			hideMarker:hideMarker,
+			solveNetId:solveNetId,
+			createNetId:createNetId,
+			kickPlayer:kickPlayer,
+			endGame:endGame,
+			sendGameModeEvent:sendGameModeEvent,
+			broadcastGameModeEvent:broadcastGameModeEvent,
+			openDoor:openDoor,
+			giveWeapon:giveWeapon,
+			removeWeapon:removeWeapon,
+			removeFromRadar:removeFromRadar,
+			addToRadar:addToRadar,
+			castRay:castRay,
+			bounce:bounce,
+			addSpark:addSpark,
+			sprayDamage:sprayDamage,
+			giveDamage:giveDamage,
+			removeShootable:removeShootable,
+			checkObstacles:checkObstacles,
+			checkBlocksFloor:checkBlocksFloor,
+			checkDroneWalkable:checkDroneWalkable,
+			checkBlocks:checkBlocks,
+			checkWalls:checkWalls,
+			playEffect:playEffect,
+			playAnnouncer:playAnnouncer,
+			triggerGameModeEvent:triggerGameModeEvent,
+			playerLog:playerLog
+		};
+		for (var k in defaults)
+			gameModeData[k]=defaults[k];
+		gameMode=ids;
+		gameModeCount=gameMode.length;
+		triggerGameModeEvent("onGameModeSet",[gameModeData]);	
+	}	
+
+	// Map specific
+	function getLogicTile(wallX,wallY) {
+		if (!((wallX<0)||(wallX>=mapWidth)||(wallY<0)||(wallY>=mapHeight)))
+			return logicMap[(wallY*mapWidth)+wallX];
+		else
+			return TILEDEFAULT;
+	}
+	
+	// Game-entity specific
+	function addBullet(x,y,angle,moveby,bullettype,fromplayer,symbol,bulletuid,nonet) {
+		if (!bulletuid) bulletuid=localPlayerId+QMATH.floor(QMATH.random()*1000000);
+		if (netEnabled&&!nonet)
+			NETPLAY.broadcastEvent([
+				NETEVENT_ADDBULLET,
+				x,y,angle,
+				moveby,
+				bullettype.id,
+				createNetId(fromplayer),
+				symbol,
+				bulletuid
+			]);
+		var sprite=RC.addSprite({
+			x:x,
+			y:y,
+			width:bullettype.width,
+			height:bullettype.height,
+			angle:angle,
+			textures:bullettype.textures,
+			textureX:bullettype.textureX,
+			textureY:bullettype.textureY,
+			vMove:bullettype.z,
+			orient:bullettype.orient,
+			spriteTint:LIGHTS.primary.tint,
+			spriteFloat:bullettype.spriteFloat,
+			spriteFloatSpeed:bullettype.spriteFloatSpeed
+		});
+		SPRITE.moveBy(sprite,angle,moveby);
+		var bulletLife=QMATH.ceil(bullettype.time*speedRatio);
+		var trigger={
+			type:TRIGGERS.bullet,
+			fromplayer:fromplayer,
+			bulletUid:bulletuid,
+			symbol:symbol,
+
+			sprite:sprite,
+
+			// On-explosion event
+			spark:bullettype.spark,
+
+			// On-explosion damage
+			safeTimer:QMATH.ceil(bullettype.safeTimer*speedRatio),
+			damage:bullettype.damage,
+			damageRatio:bullettype.damageRatio,
+			maxDistance:bullettype.maxDistance,
+
+			// Bullet life
+			exploded:false,
+			nonet:false,
+			timer:bulletLife,
+
+			// Blinking
+			textureX:bullettype.textureX,
+			blinkTime:bullettype.blink?QMATH.ceil(bulletLife/8):0,
+			blinkFrame:0,
+
+			// Bullet trails
+			trailTimer:0,
+			trail:settings.trails?SPARKS[bullettype.trail]:0,
+			trailTime:settings.trails?QMATH.ceil(bullettype.trailTime*speedRatio):0,
+
+			// Bullet movement
+			z:bullettype.z,
+			speed:bullettype.speed/speedRatio,
+			angle:angle,
+			
+			// Physics-based movement
+			isMoving:true,
+			speedZ:bullettype.speedZ/speedRatio,
+			zGravity:bullettype.zGravity/speedRatio,
+			bounciness:bullettype.bounciness,
+			bouncinessZ:bullettype.bouncinessZ,
+			floorPosition:bullettype.floorPosition
+		}
+		triggers.push(trigger);
+		bulletIndex[bulletuid]=trigger;
+	}	
+	function addGib(x,y,z,gibtype,qty) {
+		while (qty--) {
+			var gib=gibsPool[gibLast],
+				sprite=gib.sprite,
+				trigger=gib.trigger,
+				textureXvariant=gibtype.textureX+QMATH.floor(QMATH.random()*gibtype.variants);
+				
+			sprite.x=x;
+			sprite.y=y;
+			sprite.vMove=z;
+			sprite.textures=gibtype.textures;
+			sprite.textureX=textureXvariant;
+			sprite.textureY=gibtype.textureY;
+			sprite.tint=gibtype.tint;
+
+			trigger.timer=QMATH.ceil(gibtype.time*speedRatio);
+			trigger.isMoving=true;
+			trigger.textureX=textureXvariant;
+			trigger.angle=PI2*QMATH.random();
+			trigger.speed=(gibtype.speedFrom+QMATH.random()*gibtype.speedSize)/speedRatio;
+			trigger.speedZ=(gibtype.speedZFrom+QMATH.random()*gibtype.speedZSize)/speedRatio;
+			trigger.zGravity=gibtype.zGravity/speedRatio;
+			trigger.bounciness=gibtype.bounciness;
+			trigger.textureXFloor=gibtype.textureXFloor;
+			trigger.floorPosition=gibtype.floorPosition;
+			trigger.frames=gibtype.frames;
+			gibLast=(gibLast+1)%GIBPOOL_SIZE;
+			RC.addPreparedSprite(sprite);
+			triggers.push(trigger);
+		}		
+	}
+	function addSpark(x,y,vmove,sparktype,sound,fromplayer,nonet) {
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_ADDSPARK,x,y,vmove,sparktype.id,sound,createNetId(fromplayer)]);
+		if (sound) playEffect(sound,x,y);
+		var spark=sparksPool[sparkLast],
+			sprite=spark.sprite,
+			trigger=spark.trigger,
+			textureX=sparktype.textureX;
+		if (sparktype.sparkByPlayer&&fromplayer) textureX+=fromplayer.id;
+		sprite.x=x;
+		sprite.y=y;
+		sprite.vMove=vmove;
+		sprite.hideFromCamera=fromplayer?fromplayer.id:-1;
+		sprite.textures=sparktype.textures;
+		sprite.textureX=textureX;
+		sprite.textureY=sparktype.textureY;
+		sprite.spriteTint=sparktype.tint;
+		sprite.spriteLight=sparktype.light;
+		trigger.speed=QMATH.ceil(speedRatio*sparktype.speed);
+		trigger.frames=sparktype.frames;
+		trigger.timer=0;
+		trigger.textureX=textureX;
+		sparkLast=(sparkLast+1)%SPARKPOOL_SIZE;
+		RC.addPreparedSprite(sprite);
+		triggers.push(trigger);
+		return sprite;
+	}
+	function addSparkLine(x1,y1,x2,y2,count,sparktype,nonet) {
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_ADDSPARKLINE,x1,y1,x2,y2,count,sparktype.id]);		
+		var gx=(x2-x1)/count,
+			gy=(y2-y1)/count;
+
+		for (var i=0;i<count;i++) {
+			addSpark(x1,y1,0,sparktype,0,0,true);
+			x1+=gx;
+			y1+=gy;
+		}
+	}
+	function sprayDamage(x,y,damage,maxdistance,damageratio,fromplayer,symbol) {
+		var missed=true;
+		shootables.forEach(player=>{
+			if (player.playing&&!player.isDead) {
+				var distance=TRIGO.getDistance(x,y,player.sprite.x,player.sprite.y);
+				if (distance<maxdistance) {
+					missed=false; 
+					var playerdamage=QMATH.ceil(damage*damageratio/(distance||1));
+					if (playerdamage>damage) playerdamage=damage;
+					if (player.isLocal)
+						giveDamage(fromplayer,player,playerdamage,symbol);
+				}
+			}
+		});
+		return missed;
+	}
+	function removeShootable(obj) {
+		var pos=shootables.indexOf(obj);
+		if (pos!=-1) shootables.splice(pos,1);
+	}
+
+	// Collision checkers
+	function checkBlocks(x,y) {
+		var tile=getLogicTile(QMATH.floor(x),QMATH.floor(y));
+		return tile.blockable||(tile.isDoor&&(tile.isOpen!=1));
+	}
+	function checkBlocksFloor(x,y) {
+		var tile=getLogicTile(QMATH.floor(x),QMATH.floor(y));
+		return !tile.walkable||tile.blockable||(tile.isDoor&&tile.isOpen!=1);
+	}
+	function checkDroneWalkable(x,y) {
+		var tile=getLogicTile(QMATH.floor(x),QMATH.floor(y));
+		return tile.droneBlockable||(tile.isDoor&&tile.isOpen!=1);
+	}
+	function checkWalls(x,y) {
+		var tile=getLogicTile(QMATH.floor(x),QMATH.floor(y));
+		return tile.bulletable||(tile.isDoor&&(tile.isOpen!=1));
+	}
+	function checkObstacles(sprite,dx,dy) {
+		for (var i=0;i<obstacles.length;i++)
+			if (SPRITE.isCollidingDelta(sprite,dx,dy,obstacles[i]))
+				return true;
+	}
+	function checkExplodables(sprite,dx,dy,except) {
+		// Shootables...
+		for (var i=0;i<shootables.length;i++)
+			if ((shootables[i]!=except)&&shootables[i].playing&&!shootables[i].isDead&&SPRITE.isCollidingDelta(sprite,dx,dy,shootables[i].sprite))
+				return true;
+		// Obstacles...
+		for (var i=0;i<obstacles.length;i++)
+			if ((obstacles[i]!=except)&&SPRITE.isCollidingDelta(sprite,dx,dy,obstacles[i]))
+				return true;
+	}
+
+	// Netplay position predictor (to reduce lag effects)
+	function predictorPrepare(phase,player) {
+		if (phase) {
+			if (player._x1!==undefined) {
+				player._x2=player._x1;
+				player._y2=player._y1;
+				// Predict 1 second of missing packets
+				player._predictions=FPS;
+			}
+			player._x1=player.sprite.x;
+			player._y1=player.sprite.y;	
+		}
+	}
+
+	function predictorApply(player,checkObstacles,checkWalls) {
+		// Position prediction
+		if (player._predictions) {
+			player._predictions--;
+			var
+				distance10=TRIGO.getDistance(
+					player._x1,player._y1,
+					player.sprite.x,player.sprite.y
+				)
+			if (distance10&&(distance10>PREDICTOR_DISTANCETOLLERANCE[0])&&(distance10<PREDICTOR_DISTANCETOLLERANCE[1])) {
+				var
+					angle10=TRIGO.getAngleTo(
+						player._x1,player._y1,
+						player.sprite.x,player.sprite.y
+					),
+					angle21=TRIGO.getAngleTo(
+						player._x2,player._y2,
+						player._x1,player._y1
+					),
+					deltaangle=TRIGO.getShortestAngle(angle21,angle10);
+				if ((deltaangle<PREDICTOR_ANGLETOLLERANCE[0])||(deltaangle>PREDICTOR_ANGLETOLLERANCE[1]))
+					deltaangle=0;
+				player._x2=player._x1;
+				player._y2=player._y1;
+				player._x1=player.sprite.x;
+				player._y1=player.sprite.y;	
+				SPRITE.advanceBy(player.sprite,angle10+deltaangle,distance10*NETPLAY.predictorStrength,checkObstacles,checkWalls);
+			}
+		}
+	}
+
+	// Player specific
+	function applyShake(player,strength,time) {
+		if (settings.cameraShake)
+			if (!player.shakeTime||(strength>player.shakeStrength)) {
+				player.shakeTime=time;
+				player.shakeStrength=strength;
+			}
+	}
+	function showMarker(player) {
+		player.sprite.spriteOverlayX=5;
+		player.sprite.spriteOverlayY=6;
+		player.sprite.spriteOverlayBlink=8;
+	}
+	function hideMarker(player) {
+		player.sprite.spriteOverlayX=0;
+		player.sprite.spriteOverlayY=0;
+		player.sprite.spriteOverlayBlink=0;
+	}
+	function pickup(triggerid,nonet) {
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_PICKUP,triggerid]);
+		var trigger=triggers[triggerid];
+		playEffect(trigger.effect,trigger.sprite.x,trigger.sprite.y);
+		trigger.sprite.visible=false;
+		if (trigger.shadow) trigger.shadow.visible=false;
+		trigger.spawning=true;
+		trigger.wait=OBJECTRESPAWN_TIME;
+	}
+	function addToRadar(player,object) {
+		if (player.radar) {
+			var pos=player.radar.indexOf(object);
+			if (pos==-1) player.radar.push(object);		
+		}
+	}
+	function removeFromRadar(player,object) {
+		if (player.radar) {
+			var pos=player.radar.indexOf(object);
+			if (pos!=-1) player.radar.splice(pos,1);
+		}
+	}
+	function playerLog(player,priority,line,nonet) {
+		if (netEnabled&&!nonet&&!player.isLocal) NETPLAY.sendEventTo(player,[NETEVENT_PLAYERLOG,createNetId(player),priority,line]);
+		if (priority>99) {
+			var isBad=(priority==LOGLEVEL_IMPORTANT_BAD)||(priority==LOGLEVEL_ENDGAME_BAD);
+			if (isBad) {
+				player.messageColor1=FONTPALETTE.BLACK;
+				player.messageColor2=FONTPALETTE.BLACK;
+				if (player.isLocal&&settings.guiParticles) player.particles.addParticlesCluster(player.particles.maxParticles,player.messageX,player.messageY,0,1,PALETTE.BLACK);
+			}
+			else {
+				player.messageColor1=player.fontColor;
+				player.messageColor2=FONTPALETTE.WHITE;
+				if (player.isLocal&&settings.guiParticles) player.particles.addParticlesCluster(player.particles.maxParticles,player.messageX,player.messageY,0,0,player.color);
+			}
+			player.message=line;
+			player.messageTimer=0;
+			player.messageVolatile=priority<200;
+		} else if (!player.log||(player.logPriority<=priority)) {
+			player.logPriority=priority;
+			player.log=line;
+			player.logTimer=0;
+		}
+	}
+	function giveWeapon(player,weapon,mute,nonet) {
+		removeWeapon(player);
+		var trigger=triggerGameModeEvent("onPlayerPickWeapon",[gameModeData,player,weapon]);
+		if (trigger!==undefined) weapon=trigger;
+		var weapon=WEAPONS[weapon];
+		if (weapon) { 
+			player.camera.setAiming(weapon.aimWidth,weapon.aimHeight,10);
+			player.weaponX=QMATH.floor(player.cameraRenderX+player.cameraScreenWidth*weapon.weaponX-(player.weaponWidth/2));
+			player.weapon=weapon;
+			player.ammo=weapon.defaultAmmo;
+			player.weaponAnimate=false;
+			playerLog(player,LOGLEVEL_WEAPONS,weapon.label,true);
+			if (!mute) playAnnouncer(weapon.announce);		
+		}
+	}
+	function removeWeapon(player) {
+		player.camera.setAiming(1,1,1);
+		player.weapon=0;
+		player.weaponReloading=0;
+		player.ammo=0;
+		player.weaponFrame=0;
+		player.weaponAnimate=false;
+		player.weaponAnimationFrame=0;		
+		player.weaponSpriteAnimation=0;
+	}
+	function teleportPlayerAt(player,x,y,angle,nonet) {
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_TELEPORTPLAYERAT,createNetId(player),x,y,angle]);
+		addSpark(player.sprite.x,player.sprite.y,0,SPARKS.teleport,"teleport");
+		addSpark(x,y,0,SPARKS.teleport,0);
+		// Teleport is broadcasted and so invulnerability - no need to rebreoadcast
+		giveInvulnerability(player,TELEPORTINVULNERABILITY_TIME,true);
+		player.sprite.z=player.defaultZ;
+		player.sprite.x=x;
+		player.sprite.y=y;
+		player.floating=false;
+		player.walking=false;
+		player.sprite.pitch=player.defaultPitch;
+		player.sprite.friction=player.defaultFriction;
+		SPRITE.setAngle(player.sprite,angle);
+		if (player.isLocal) {
+			player.teleportTimer=TELEPORT_TIME;
+			player.move.speed=0;
+			player.move.angle=0;
+			player.current.angle=0;
+			player.current.speed=0;
+		}
+	}
+
+	function removePlayer(player) {
+		player.playing=false;
+		player.watchPlayerId=-1;
+		player.watchPlayer=0;
+		player.watchTime=0;
+		player.watchOn=0;
+		player.sprite.visible=false;	
+		players.forEach((player2,id)=>{ removeFromRadar(player2,player); });	
+	}
+
+	function kickPlayer(player,nonet) {
+		// Kick a player. Kills it, make it disappear and never respawn
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_KICKPLAYER,createNetId(player)]);
+		if (!player.isKicked) {
+			player.isKicked=true;
+			if (gameModeData.gameRunning) {
+				playerLog(player,LOGLEVEL_ENDGAME_BAD,"YOU'RE OUT",true);
+				player.damageAnimation=0;
+				player.isDead=1;
+				player.fallTimer=FALL_TIME;
+				player.sprite.pitch=0;
+			}
+		}
+	}
+
+	function giveInvulnerability(player,time,nonet) {
+		// Broadcast the event
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_GIVEINVULNERABILITY,createNetId(player),time]);
+		player.invulnerability=time;
+	}
+
+	function setDamageMultiplier(player,multiplier,nonet) {
+		// Broadcast the event
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_SETDAMAGEMULTIPLIER,createNetId(player),multiplier]);
+		player.damageMultiplier=multiplier;
+	}
+
+	function fires(player,time,weapon,nonet) {
+
+		// Broadcast the event
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_FIRES,createNetId(player),time,weapon.id]);
+
+		player.weaponSpriteAnimation=time;
+		playEffect(weapon.sound,player.sprite.x,player.sprite.y);
+	}
+
+	function killPlayer(player,fromplayer,symbol,nonet) {
+
+		if (!player.isDead) {
+
+			// Broadcast the event
+			if (netEnabled&&!nonet) NETPLAY.broadcastEvent([
+				NETEVENT_KILLPLAYER,
+				createNetId(player),
+				createNetId(fromplayer),
+				symbol
+			]);
+
+			// Graphics effects & feedback (immediate and the same on all clients - not broadcasted)
+			if (settings.gibs&&player.onKillGib)
+				addGib(player.sprite.x,player.sprite.y,player.sprite.vMove,GIBS[player.onKillGib],player.onKillGibsCount);
+			player.health=0;
+			player.damageAnimation=0;
+			player.isDead=1;
+			player.fallTimer=FALL_TIME;
+			player.sprite.pitch=0;
+			
+			if (player.effectOnDie) playEffect(player.effectOnDie[QMATH.floor(QMATH.random()*player.effectOnDie.length)],player.sprite.x,player.sprite.y);
+			
+			// Notify (local only since kills are always broadcasted)
+			var isFrag=fromplayer&&(!fromplayer.isHuman||!player.isHuman||(fromplayer.id!=player.id));
+			players.forEach(player2=>{
+				if (player2.isLocal) {
+					if (player2==player) {
+						// Notifying the local player
+						if (isFrag) {
+							playAnnouncer(getRandomString(FRAGNOAUDIO));
+							playerLog(player2,LOGLEVEL_PLAYERFRAGS,fromplayer.label+" "+symbol+" You",true);
+						} else {
+							playAnnouncer("speak_suicide");
+							playerLog(player2,LOGLEVEL_PLAYERFRAGS,SUICIDE_SYMBOL+" Suicided "+SUICIDE_SYMBOL,true);
+						}
+					} else if (player2==fromplayer) {
+						// Notify the killer
+						if (player.isHuman) {
+							if (localPlayer) playAnnouncer(getRandomString(FRAGYESAUDIO));
+							playerLog(player2,LOGLEVEL_IMPORTANT_GOOD,getRandomString(FRAGTEXT)+" "+player.label,true);
+						}
+						else
+							playerLog(player2,LOGLEVEL_PLAYERFRAGS,FRAG_SYMBOL+" "+player.label,true);
+					} else {
+						// Notify other players
+						if (isFrag)
+							playerLog(player2,LOGLEVEL_FRAGS,fromplayer.label+" "+symbol+" "+player.label,true);
+						else
+							playerLog(player2,LOGLEVEL_FRAGS,player.label+" "+SUICIDE_SYMBOL,true);
+					}
+				}
+			});
+
+			if (player.isHuman) {
+
+				// Killed a human player
+				if (player.isLocal) {
+					if (vibrateOnHit&&player.controller) CONTROLS.vibrate(player.controller,VIBRATE_DEATH);
+					removeWeapon(player);
+				}
+
+				if (isFrag) {					
+					// Events happen on all clients
+					player.killedBy=fromplayer&&fromplayer.isHuman?fromplayer:0;
+					triggerGameModeEvent("onKillEnemy",[gameModeData,fromplayer,player]);
+					triggerGameModeEvent("onKilledByEnemy",[gameModeData,player,fromplayer]);
+				} else {
+					player.killedBy=0;
+					triggerGameModeEvent("onSuicide",[gameModeData,player]);				
+				}
+				triggerGameModeEvent("onDead",[gameModeData,player]);
+			} else
+				triggerGameModeEvent("onDroneKilled",[gameModeData,player,fromplayer]);
+		}
+
+	}
+
+	function giveDamage(fromplayer,player,amount,symbol,nonet) {
+
+		if (!player.invulnerability&&!player.isDead) {
+
+			// Broadcast the event
+			if (netEnabled&&!nonet)
+				NETPLAY.broadcastEvent([
+					NETEVENT_GIVEDAMAGE,
+					createNetId(fromplayer),
+					createNetId(player),
+					amount,
+					symbol
+				]);
+
+			// Graphics effects & feedback (immediate and the same on all clients - not broadcasted)
+			triggerGameModeEvent("onDamaged",[gameModeData,player,amount]);
+			player.pain=player.painTime;
+			if (settings.gibs&&player.onHitGib)
+				addGib(player.sprite.x,player.sprite.y,player.sprite.vMove,GIBS[player.onHitGib],player.onHitGibsCount);
+			player.damageAnimation=DAMAGE_TIME;
+
+			// Game logic (only on local players)
+			// Killplayer will be eventually broadcasted by the player taking the damage.
+			if (player.isLocal) {
+				if (fromplayer) amount=QMATH.ceil(gameModeData.damagePercent*amount*fromplayer.damageMultiplier);
+				player.health-=amount;
+				if (player.health<=0)
+					killPlayer(player,fromplayer,symbol);
+				else {
+					if (vibrateOnHit&&player.controller) CONTROLS.vibrate(player.controller,VIBRATE_HIT);
+					if (player.effectOnHurt) playEffect(player.effectOnHurt[QMATH.floor(QMATH.random()*player.effectOnHurt.length)],player.sprite.x,player.sprite.y);
+					if (settings.recoilOnHurt) player.recoilTimer=4*(amount>gameModeData.startHp?RECOIL_TIME:QMATH.ceil(RECOIL_TIME*(amount/gameModeData.startHp)));					
+				}
+			} else				
+				if (player.effectOnHurt) playEffect(player.effectOnHurt[QMATH.floor(QMATH.random()*player.effectOnHurt.length)],player.sprite.x,player.sprite.y);
+
+		}
+	}
+
+	function resetSpawnpointsBag() {
+		gameModeData.spawnpointsBag.length=0;
+		for (var i=0;i<spawnpoints.length;i++)
+			gameModeData.spawnpointsBag.push(i);
+	}
+
+	function removeFromSpawnpointsBag(spawnId) {
+		var pos=gameModeData.spawnpointsBag.indexOf(spawnId);
+		if (pos!=-1) gameModeData.spawnpointsBag.splice(pos,1);
+	}
+
+	function respawnPlayer(player,x,y,angle,first,nonet) {
+
+		var waitRespawn=false;
+
+		// Decide spawnpoint
+		if (x==-1) {
+			// Except for the first respawn, net players will decide the spawnpoint by they own. Let the client wait...
+			if (!first&&!player.isLocal) {
+				x=0;
+				y=0;
+				angle=0;
+				waitRespawn=true;
+			} else {
+				var spawnId,spawnpoint;
+
+				// Spawnpoint selection - first respawn is always at player base
+				switch (first?0:gameModeData.respawnPolicy) {
+					case 0:{ // Player base
+						spawnId=player.id;
+						break;
+					}
+					case 1:{ // Randomly (with bag system)
+						if (gameModeData.spawnpointsBag.length==0) resetSpawnpointsBag();
+						var spawnId=gameModeData.spawnpointsBag[QMATH.floor(QMATH.random()*gameModeData.spawnpointsBag.length)];
+						if (netEnabled) NETPLAY.broadcastEvent([NETEVENT_USEDSPAWNPOINT,spawnId]);
+						break;
+					}
+				}
+
+				// Spawnpoint removal
+				switch (gameModeData.respawnPolicy) {
+					case 1:{ // Randomly (with bag system)
+						removeFromSpawnpointsBag(spawnId);
+						break;
+					}
+				}
+
+				// Apply spawnpoint
+				spawnpoint=spawnpoints[spawnId].sprite;
+				x=spawnpoint.x;
+				y=spawnpoint.y;
+				angle=spawnpoint.angle;
+				if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_RESPAWNPLAYER,createNetId(player),x,y,angle,first]);
+			}
+		}
+
+		// Sprite logic (Local & Net)
+		player.waitRespawn=waitRespawn;
+		player.isDead=0;
+		player.killedBy=0;		
+		player.damageAnimation=0;
+		player.floating=false;
+		player.walking=false;
+		player.sprite.orient=true;
+		player.sprite.aimable=true;
+		player.sprite.visible=true;
+		player.sprite.x=x;
+		player.sprite.y=y;
+		SPRITE.setAngle(player.sprite,angle);
+		player.tileX=QMATH.floor(player.sprite.x);
+		player.tileY=QMATH.floor(player.sprite.y);
+		player.tile=NOTILE;
+		giveInvulnerability(player,RESPAWN_TIME,true);	
+
+		// HUD elements (Local only)
+		if (player.isLocal) {
+			// Damage multiplier is hard-synched by the player			
+			setDamageMultiplier(player,1);
+			player.fallTimer=0;
+			player.dustTimer=0;
+			player.health=gameModeData.startHp;
+			player.pain=0;
+			player.recoilTimer=0;
+			// Weapon position
+			player.weaponAngle=0;
+			player.weaponWave=0;
+			player.weaponWaveRatio=0;
+			player.aimPercent=0;
+			player.shakeTime=0;
+			player.shakeStrength=0;
+			// Move settings
+			player.move={speed:0,angle:0};
+			player.current={speed:0,angle:0};
+			player.apply={speed:0,angle:0};
+			player.defaultMovementSpeed=maxMovementSpeed;
+			player.maxSpeed=maxMovementSpeed;
+			player.cameraLight=0;
+			player.cameraLightRamp=0;
+			player.sprite.z=player.defaultZ;
+			player.sprite.pitch=player.defaultPitch;
+			player.sprite.friction=player.defaultFriction;
+			// Camera
+			player.camera.setLight(player.cameraLight);
+			player.camera.setPosX(player.sprite.x);
+			player.camera.setPosY(player.sprite.y);
+			player.camera.setPitch(player.sprite.pitch);
+			player.camera.setAngleRot(player.sprite.angle);			
+			removeWeapon(player);
+		}
+
+		triggerGameModeEvent("onRespawn",[gameModeData,player,first]);
+	}
+	function sumVector(from,tox,angle,force,maxspeed) {
+		var dx= force * QMATH.cos_(angle) + from.speed * QMATH.cos_(from.angle);
+		var dy= force * QMATH.sin_(angle) + from.speed * QMATH.sin_(from.angle);
+
+		tox.angle=QMATH.atan2(dy,dx);
+		tox.speed=QMATH.sqrt( dx*dx + dy*dy );
+
+		if (tox.speed>maxspeed) tox.speed=maxspeed;
+		if (tox.speed<-maxspeed) tox.speed=-maxspeed;
+	}
+
+	function bounce(from,hit,bounciness) {
+		var dx= QMATH.cos_(from.angle)*(hit&1?-1:1);
+		var dy= QMATH.sin_(from.angle)*(hit&2?-1:1);
+		from.angle=QMATH.atan2(dy,dx);
+		from.speed*=bounciness;
+	}
+	// Weapon specific
+	function weaponCanHit(sprite,weapon,target) {
+		var distance=TRIGO.getDistance(
+			sprite.x,sprite.y,
+			target.x,target.y
+		);
+		var angle=QMATH.abs(TRIGO.getShortestAngle(
+			TRIGO.getAngleTo(
+				sprite.x,sprite.y,
+				target.x,target.y
+			),
+			sprite.angle
+		));
+		return angle<weapon.angle*(weapon.distanceRatio/distance);
+	}
+
+	// Doors
+	function openDoor(coord,nonet) {
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_OPENDOOR,coord]);
+		var tile=getLogicTile(coord[0],coord[1]);
+		if (tile.isDoor) {
+			if (tile.isBusy) {
+				delete tile.trigger.wait;
+				delete tile.trigger.status;
+			} else {
+				playEffect("door",coord[0],coord[1]);
+				var trigger={type:TRIGGERS.openDoor,tile:tile,coord:coord,tile:tile,x:coord[0]+0.5,y:coord[1]+0.5,hWidth:0.5,hHeight:0.5};
+				triggers.push(trigger);
+				tile.isBusy=true;
+				tile.trigger=trigger;
+			}
+		}
+	}
+
+	// Game flow
+	function endGame(nonet) {
+		if (netEnabled&&!nonet) NETPLAY.broadcastEvent([NETEVENT_ENDGAME]);
+		gameModeData.gameRunning=false;
+	}
+
+	function abortGame() {
+		if (gameState<100) {
+			gameModeData.gameRunning=false;
+			gameState=200;
+			TRANSITION.end({goBackTo:gameModeData.goBackTo});				
+		}
+	}
+
+	this.initialize=function() {};
+	this.show=function(gamesettings) {
+		settings=gamesettings.settings;
+
+		TRANSITION.start();
+		secondTimer=FPS;
+		netEnabled=NETPLAY.isEnabled;
+		abortTimer=0;
+		gameState=0;
+		gameTimer=0;
+
+		// Game speed unaware
+		ABORT_TIME=FPS*3;
+
+		// Prepare game timings
+		speedRatio=QMATH.ceil(FPS/((settings.gameSpeed+1)*0.23));
+
+		// Second times
+		READY_TIME=FPS*2;
+		readyGoTimer=READY_TIME;
+		GO_TIME=FPS;
+		RESPAWN_TIME=FPS*3;
+		DEAD_TIME=FPS*2;
+		OBJECTRESPAWN_TIME=speedRatio*5;
+		LOG_TIME=FPS*2;
+		MESSAGE_TIME=FPS*1.5;
+		MESSAGEZOOM_TIME=QMATH.ceil(MESSAGE_TIME*0.1);
+		PAIN_TIME=FPS;
+		TELEPORT_TIME=FPS;
+		TELEPORTINVULNERABILITY_TIME=speedRatio;
+
+		// Sub-second times
+		FALL_TIME=QMATH.ceil(DEAD_TIME/2);
+		FASTBLINK_TIME=QMATH.ceil(FPS/25);
+		BLINK_TIME=QMATH.ceil(FPS/16);
+		DAMAGE_TIME=QMATH.ceil(FPS/4);
+		FIRINGSPRITE_TIME=QMATH.ceil(speedRatio/4);
+		STEPPING_TIME=QMATH.ceil(speedRatio/2);
+		RECOIL_TIME=QMATH.ceil(speedRatio/3);	
+		WEAPON_WAVESPEED=PI*1.6/speedRatio;	
+
+		// Speeds
+		var doorOpeningTime=speedRatio*3;
+		maxMovementSpeed=5/speedRatio;
+		doorOpeningSpeed=1.50/speedRatio;
+		weaponAngleSpeed=WEAPONANGLE_RANGE[1]/speedRatio*2;
+		SPEEDZ_LIMIT=1.50/speedRatio;
+
+		// Colors
+		reticleColor=settings.reticleColor?PALETTE[PALETTEINDEX[settings.reticleColor-1]]:0;
+
+		// Controls
+		analogRotationSpeed=PI*((settings.analogRotationSpeed+1)*0.1)/speedRatio;
+		buttonRotationSpeed=PI*((settings.buttonRotationSpeed+1)*0.1)/speedRatio;
+		mouseSensitivity=0.0004*(settings.mouseSensitivity+1);
+
+		// Setup players
+		players=DOM.clone(gamesettings.players);
+		playersCount=players.length;
+
+		localPlayersCount=0;
+		players.forEach((player,id)=>{
+			if (player.isLocal) {
+				localPlayersCount++;
+				localPlayer=player;
+				localPlayerId="P"+id+"_";
+			}
+		});
+
+		if (localPlayersCount!=1) localPlayer=0;
+
+		shootables=[];
+		var cameraWidth=localPlayersCount>2?HSCREEN_WIDTH:SCREEN_WIDTH;
+		var cameraHeight=localPlayersCount==1?SCREEN_HEIGHT:HSCREEN_HEIGHT;
+		waveHeight=QMATH.ceil(localPlayersCount>2?HSCREEN_WIDTH/64:HSCREEN_WIDTH/32);
+		waveWidth=QMATH.ceil(localPlayersCount>2?HSCREEN_HEIGHT/66:HSCREEN_HEIGHT/40);
+		switch (localPlayersCount) {
+			case 1:{
+				messageScale=2.3;
+				break;
+			}
+			case 2:{
+				messageScale=1.80;
+				break;
+			}
+			default:{
+				messageScale=1.3;
+			}
+		}
+
+		var planeY=localPlayersCount==2?1.32:0.66;
+
+		quitNotice="Hold \""+CONTROLS.buttonToLabel(CONTROLTYPE_KEYBOARD,INPUTTYPE_KEY,CONTROLSSETTINGS.KEYBOARD.systemCancel)+"\" key or cancel button to quit"
+
+		// Prepare game mode
+		setGameMode(gamesettings.modules,settings);
+		gameModeData.aimRatio=0.15+(settings.slowDown*0.1);
+		gameModeData.doorOpeningTime=doorOpeningTime;
+		gameModeData.spawnpointsBag=[];
+		gameModeData.radarDistance=(settings.radarDistance+1)*5;
+		gameModeData.radarAngle=0;
+		
+		// Prepare sound effects
+		lastAnnounce=0;
+		effectsDistance={};
+
+		// Prepare music
+		switch (settings.music) {
+			case 0:{
+				music=0;
+				break;
+			}
+			case 1:{
+				music=SONGS[QMATH.floor(QMATH.random()*SONGS.length)];
+				break;
+			}
+			default:{
+				music=SONGS[settings.music-2];
+				break;
+			}
+		}
+
+		// Prepare controllers
+		analogDeadZone=settings.analogDeadZone*0.1;
+		var analogSensitivity=(settings.analogRange+1)*0.1;
+		analogRange=analogSensitivity-analogDeadZone;
+		if (analogRange<0) analogRange=0;
+
+		vibrateOnTeleport=settings.vibrationMode==0;
+		vibrateOnWeapon=settings.vibrationMode==0;
+		vibrateOnHit=settings.vibrationMode>=0;
+
+		// Prepare bullets index
+		bulletIndex={};
+
+		// Load map
+		var loadedData=MAPLOADER.load(
+			settings.map,
+			RC,players,gameModeData
+		);
+		gameModeData.mapData=loadedData;
+		gameModeData.hotspots=loadedData.hotspots;
+		logicMap=loadedData.logicMap;
+		mapWidth=loadedData.mapWidth;
+		mapHeight=loadedData.mapHeight;
+		obstacles=loadedData.obstacles;
+		teleports=loadedData.teleports;
+		triggers=loadedData.triggers;
+		spawnpoints=loadedData.spawnpoints;
+		freepoints=loadedData.freepoints;
+		resetSpawnpointsBag();
+
+		// Reset sparks pool
+		sparksPool=[];
+		sparkLast=0;
+		for (var x=0;x<SPARKPOOL_SIZE;x++) {
+			var sprite=RC.prepareSprite({
+				spriteTint:LIGHTS.secondary.tint
+			});
+			sparksPool.push({
+				sprite:sprite,
+				trigger:{
+					type:TRIGGERS.spark,
+					sprite:sprite
+				}
+			});
+		}
+
+		// Reset gibs pool
+		gibsPool=[];
+		gibLast=0;
+		for (var x=0;x<GIBPOOL_SIZE;x++) {
+			var sprite=RC.prepareSprite({
+				spriteTint:LIGHTS.secondary.tint,
+				width:0.1,
+				height:0.1,
+				spriteTint:LIGHTS.primary.tint
+			});
+			gibsPool.push({
+				sprite:sprite,
+				trigger:{
+					type:TRIGGERS.gibs,
+					sprite:sprite
+				}
+			});
+		}
+
+		// Initialize player
+		var lastLocalPlayer=0;
+		players.forEach((player,id)=>{
+
+			shootables.push(player);
+			player.id=id;
+			player.isKicked=false;
+			player.score=0;
+			player.isHuman=true;
+			player.playing=true;
+			player.onHitGib="blood";
+			player.onHitGibsCount=2;
+			player.onKillGib="blood";
+			player.onKillGibsCount=5;
+			player.radarY=RADAR_PLAYER;
+			player.base=spawnpoints[player.id];
+			player.aimPercent=0;
+			player.shakeTime=0;
+			player.shakeStrength=0;
+			player.painTime=PAIN_TIME;
+			player.baseX=QMATH.floor(player.base.sprite.x);
+			player.baseY=QMATH.floor(player.base.sprite.y);
+			
+			// Sounds
+			player.effectOnDie=["die"];
+			player.effectOnHurt=["hit0","hit1","hit2","hit3","hit4"];
+
+			// Labels & colors
+			for (var k in PLAYERSDATA[id])
+				if (player[k]==undefined) player[k]=PLAYERSDATA[id][k];
+
+			// Sprite
+			player.sprite=RC.addSprite({
+				player:player,
+				textures:player.textures,
+				textureX:2,
+				textureY:1,
+				hideFromCamera:id,
+				spriteTint:LIGHTS.player.tint,
+				spriteLight:LIGHTS.player.light,
+				visible:false
+			});	
+
+
+			// Interface details (Local only)
+			if (player.isLocal) {
+
+				// General
+				player.radar=[];
+				player.lastTeleport=0;
+
+				// Commands
+				player.fireButton="fire";
+				player.actionButton="action";
+				// Movement
+				player.defaultZ=0;
+				player.defaultPitch=0;
+				player.defaultFriction=player.friction;
+				player.friction=0.7;
+
+				// Camera
+				player.camera=new RC.Camera({
+					w:cameraWidth,
+					h:cameraHeight,
+					planeY:planeY,
+					id:id
+				});
+				player.cameraScreenWidth=cameraWidth;
+				player.cameraScreenHeight=cameraHeight;
+
+				// Camera position on screen
+				player.cameraRenderY=(lastLocalPlayer%2)*player.cameraScreenHeight;
+				player.cameraRenderX=QMATH.floor(lastLocalPlayer/2)*player.cameraScreenWidth;
+
+				// Log & messages positions
+				player.logX=player.cameraRenderX+QMATH.floor(player.cameraScreenWidth/2);
+				player.logY=player.cameraRenderY+player.cameraScreenHeight-2-QMATH.floor(FONT.tileHeight/2);
+
+				// Log & messages positions
+				player.watchX=player.cameraRenderX+QMATH.floor(player.cameraScreenWidth/2);
+				player.watchY=player.cameraRenderY+player.cameraScreenHeight-FONT.tileHeight*2-2;
+
+				player.messageX=player.cameraRenderX+QMATH.floor(player.cameraScreenWidth/2);
+				player.messageY=player.cameraRenderY+QMATH.floor(player.cameraScreenHeight*0.29);
+				player.messageScale=messageScale;
+
+				// Camera related sizes
+				player.fallHeight=0.4;		
+				player.reticleX=QMATH.floor(player.cameraRenderX+player.cameraScreenWidth/2)-1;
+				player.reticleY=QMATH.floor(player.cameraRenderY+player.cameraScreenHeight/2)-1;
+				player.particles=new Particles(localPlayersCount>2?20:40,player.cameraRenderX,player.cameraRenderY,cameraWidth,cameraHeight);
+
+				// Radar
+				player.radarCX=QMATH.floor(player.cameraRenderX+(player.cameraScreenWidth/2))-4;
+				player.radarCY=QMATH.floor(player.cameraRenderY+(player.cameraScreenHeight/2))-4;
+				player.radarSize=QMATH.floor(QMATH.min(player.cameraScreenWidth,player.cameraScreenHeight)*0.3);
+
+				// Weapon
+				var weaponScale=QMATH.floor(QMATH.min(player.cameraScreenWidth/WEAPONSSPRITES.tileWidth,player.cameraScreenHeight/WEAPONSSPRITES.tileHeight));
+				player.weaponWidth=WEAPONSSPRITES.tileWidth*weaponScale;
+				player.weaponHeight=WEAPONSSPRITES.tileHeight*weaponScale;
+				player.weaponY=player.cameraRenderY+player.cameraScreenHeight-player.weaponHeight+weaponScale;
+				player.weaponAngle=0;
+				player.weaponTilt=cameraHeight;
+				player.aimMovement=QMATH.ceil(cameraHeight/15);
+
+				lastLocalPlayer++;
+
+			}
+
+			respawnPlayer(player,-1,-1,-1,true);
+			triggerGameModeEvent("onCreatePlayer",[gameModeData,player]);
+
+		});
+
+		if (settings.radarPolicy>=3)
+			players.forEach((player,id)=>{
+				players.forEach((player2,id2)=>{
+					if (player2.id!=id) addToRadar(player2,player);
+				});
+			});
+
+
+		// If 3-players game draw a black panel on the 4th space
+		drawPanel=localPlayersCount==3;
+		drawPanelX=cameraWidth;
+		drawPanelY=cameraHeight;
+		drawPanelWidth=cameraWidth;
+		drawPanelHeight=cameraHeight;
+		
+		// Initialize game mode
+		triggerGameModeEvent("onMatchBegin",[gameModeData]);
+
+		if (_DEBUG) RC.showLightsEditor(PALETTE,RAYCASTER_DEFAULTS);
+	}
+
+	function manageLogic() {		
+		if (gameModeData.gameRunning) {
+			for (var i=0;i<triggers.length;i++) {
+				var trigger=triggers[i];
+				triggerAlive=true;
+				if (trigger.sequence) {
+					var working=true;
+					while (working) {
+						if (!trigger.sequenceTimer) {
+							if (trigger.currentActionId===undefined)
+								trigger.currentActionId=0;
+							else
+								trigger.currentActionId=(trigger.currentActionId+1)%trigger.sequence.length;
+							trigger.currentAction=trigger.sequence[trigger.currentActionId];
+							trigger.sequenceTimer=trigger.currentAction.time||0;
+						} else trigger.sequenceTimer--;
+						switch (trigger.currentAction.type) {
+							case TRIGGERSEQUENCE_WAIT:{
+								working=false;
+								break;
+							}
+							case TRIGGERSEQUENCE_MOVE:{
+								trigger.sprite.x-=trigger.currentAction.dx;
+								trigger.sprite.y-=trigger.currentAction.dy;
+								trigger.sprite.vMove+=trigger.currentAction.dz;
+								if (trigger.shadow) {
+									trigger.shadow.x-=trigger.currentAction.dx;
+									trigger.shadow.y-=trigger.currentAction.dy;
+								}
+								working=false;
+								break;
+							}
+							case TRIGGERSEQUENCE_GOTO:{
+								trigger.currentActionId=trigger.currentAction.goto-1;
+								break;
+							}
+							case TRIGGERSEQUENCE_SET:{
+								for (var k in trigger.currentAction.attributes)
+									trigger.sprite[k]=trigger.currentAction.attributes[k];
+								break;
+							}
+							case TRIGGERSEQUENCE_ADDSPARK:{
+								// No network spawn since each client is running the sequence
+								addSpark(trigger.sprite.x,trigger.sprite.y,0,SPARKS[trigger.currentAction.spark],0,false,true);
+								break;
+							}
+							default:{
+								working=false;
+							}
+						}
+					}
+				}
+				switch (trigger.type) {
+					case TRIGGERS.gibs:{
+						if (trigger.timer) {
+							trigger.timer--;
+							if (trigger.isMoving) {
+								var hit=SPRITE.advanceBy(trigger.sprite,trigger.angle,trigger.speed,0,checkBlocks);
+								if (hit) bounce(trigger,hit,trigger.bounciness);							
+								trigger.sprite.vMove+=trigger.speedZ;
+								if (trigger.sprite.vMove>trigger.floorPosition) {
+									trigger.sprite.vMove=trigger.floorPosition;
+									trigger.sprite.textureX=trigger.textureXFloor;
+									if (QMATH.abs(trigger.speedZ)<SPEEDZ_LIMIT) trigger.isMoving=false;
+									else trigger.speedZ*=-trigger.bounciness;
+								} else {
+									trigger.speedZ+=trigger.zGravity;
+									trigger.sprite.textureX=trigger.textureX;
+								}
+							}
+						} else {
+							RC.removeSprite(trigger.sprite);
+							triggerAlive=false;
+						}
+						break;
+					}
+					case TRIGGERS.bullet:{
+
+						// Visual effects
+						trigger.timer--;
+						if (trigger.trail&&trigger.isMoving) {
+							trigger.trailTimer++;
+							if (trigger.trailTimer>=trigger.trailTime) {
+								// No network spawn since each client is running the bullet
+								addSpark(trigger.sprite.x,trigger.sprite.y,trigger.sprite.vMove-trigger.z,trigger.trail,0,false,true);
+								trigger.trailTimer=0;
+							}
+						}
+
+						if (trigger.blinkTime) {
+							trigger.blinkTime--;
+							if (!trigger.blinkTime) {
+								trigger.blinkFrame=(trigger.blinkFrame+1)%2;
+								trigger.sprite.textureX=trigger.textureX+trigger.blinkFrame;
+								trigger.blinkTime=QMATH.ceil(trigger.timer/8);
+							}
+						}
+
+						// Movement / Logic
+
+						if (!trigger.exploded) {
+							if (trigger.isMoving) {
+								var hit=SPRITE.advanceBy(trigger.sprite,trigger.angle,trigger.speed,0,checkBlocks);
+								if (trigger.speedZ) {
+									if (hit) bounce(trigger,hit,trigger.bounciness);							
+									trigger.sprite.vMove+=trigger.speedZ;
+									if (trigger.sprite.vMove>trigger.floorPosition) {
+										trigger.sprite.vMove=trigger.floorPosition;
+										if (QMATH.abs(trigger.speedZ)<SPEEDZ_LIMIT) trigger.isMoving=false;
+										else trigger.speedZ*=-trigger.bouncinessZ;
+									} else trigger.speedZ+=trigger.zGravity;
+								} else
+									trigger.exploded=hit;
+							}
+							if (!trigger.exploded) {
+								if (trigger.safeTimer) trigger.safeTimer--;
+								trigger.exploded=checkExplodables(trigger.sprite,0,0,trigger.safeTimer?trigger.fromplayer:0);
+							}
+						}
+
+						if (trigger.exploded||(trigger.timer<=0)) {
+
+							// Network damage is disabled since the rocket exists in all game clients
+							var missed=sprayDamage(trigger.sprite.x,trigger.sprite.y,trigger.damage,trigger.maxDistance,trigger.damageRatio,trigger.fromplayer,trigger.symbol,true);
+							if (missed&&trigger.fromplayer&&trigger.fromplayer.isLocal&&trigger.fromplayer.isHuman) triggerGameModeEvent("onPlayerMissed",[gameModeData,trigger.fromplayer]);
+							triggerAlive=false;
+							// Rockets explodes just before the walls
+							if (!trigger.speedZ) SPRITE.moveBy(trigger.sprite,trigger.sprite.angle,-0.5);
+							// No network spawn since each client is running the sequence
+							addSpark(trigger.sprite.x,trigger.sprite.y,0,SPARKS[trigger.spark],"explosion",false,true);
+							RC.removeSprite(trigger.sprite);
+							if (netEnabled&&!trigger.nonet) NETPLAY.broadcastEvent([NETEVENT_EXPLODEBULLET,trigger.bulletUid]);
+							delete bulletIndex[trigger.bulletUid];
+						}
+						break;
+					}
+					case TRIGGERS.projectile:{
+						if (trigger.sprite.visible&&(trigger.sprite.vMove>PICKABLE_HEIGHT))
+							for (var j=0;j<playersCount;j++) {
+								if (!players[j].fake&&!players[j].isDead&&SPRITE.isColliding(players[j].sprite,trigger.sprite)) {
+									giveDamage(0,players[j],trigger.damage,SUICIDE_SYMBOL);
+									// Network spawn for spark on collision to give other players feedback since projectile sequence may be out of sync.
+									addSpark(trigger.sprite.x,trigger.sprite.y,trigger.sprite.vMove,SPARKS[trigger.projectileSpark],trigger.projectileEffect);
+									trigger.sprite.visible=false;									
+									break;
+								}
+							}
+						break;
+					}
+					case TRIGGERS.spark:{
+						trigger.timer++;
+						if (trigger.timer>=trigger.frames*trigger.speed) {
+							triggerAlive=false;
+							RC.removeSprite(trigger.sprite);
+						} else
+							trigger.sprite.textureX=trigger.textureX+QMATH.floor(trigger.timer/trigger.speed);
+						break;
+					}
+					case TRIGGERS.openDoor:{
+						if (trigger.wait) trigger.wait--; else {
+							switch (trigger.status) {
+								case 2:{
+									var open=trigger.tile.mapTile[POS_open];
+									if (open>0) {
+										open-=doorOpeningSpeed;
+										if (open<0) open=0;
+									} else {
+										trigger.tile.isOpen=false;
+										trigger.tile.isBusy=false;
+										triggerAlive=false;
+										delete trigger.tile.trigger;
+									}
+									trigger.tile.mapTile[POS_open]=open;
+									break;
+								}
+								case 1:{
+									var close=true;
+									for (var p=0;p<playersCount;p++) {
+										player=players[p];
+										if (SPRITE.isColliding(player.sprite,trigger))
+											close=false;
+									};
+									if (close) trigger.status=2;
+									break;
+								}
+								default:{
+									var open=trigger.tile.mapTile[POS_open];
+									if (open<1) {
+										open+=doorOpeningSpeed;
+										if (open>1) open=1;
+										trigger.tile.mapTile[POS_open]=open;
+									} else {
+										trigger.tile.isOpen=true;
+										trigger.status=1;
+										trigger.wait=gameModeData.doorOpeningTime;
+									}
+								}
+							}
+						}
+						break;
+					}
+					case TRIGGERS.pickObject:{
+						if (trigger.wait) trigger.wait--; else {
+							var colliding=0;
+							if (trigger.sprite.vMove>PICKABLE_HEIGHT)
+								for (var p=0;p<playersCount;p++) {
+									player=players[p];
+									if (!player.fake&&!player.isDead&&SPRITE.isColliding(player.sprite,trigger.sprite)) {
+										colliding=player;
+										break;
+									}
+								};
+							if (trigger.spawning) {
+								if (!colliding) trigger.spawning=false;
+							} else {
+								if (colliding) {
+									if (trigger.mod.weapon)
+										giveWeapon(colliding,trigger.mod.weapon);
+									pickup(i);
+								} else {
+									trigger.sprite.visible=true;
+									if (trigger.shadow) trigger.shadow.visible=true;
+								}
+							}
+						}
+						break;
+					}
+				}
+				if (!triggerAlive) {
+					triggers.splice(i,1);
+					i--;
+				}
+			}
+		} else if (!gameModeData.gameClosed) {
+			readyGoTimer=0;
+			gameState=100;
+			gameModeData.gameClosed=true;
+			triggerGameModeEvent("onGameEnd",[gameModeData,players]);
+		}
+
+		for (var p=0;p<playersCount;p++) {
+			player=players[p];
+			var camera=player.camera;
+
+			if (player.playing) {
+				var
+					sprite=player.sprite,
+					weapon=player.weapon,
+					zoomIn=0,
+					shakeX=0,
+					shakeY=0;
+				
+				// Misc animations (Local only)
+				if (player.isLocal) {
+					if (player.cameraLight>0.01) player.cameraLight*=player.cameraLightRamp;
+					else player.cameraLight=0;
+					if (player.recoilTimer) player.recoilTimer--;
+
+					player.particles.frame();
+				}
+
+				// Dead animation (Local & net)
+				if (player.isDead) {
+					var deadFrame=QMATH.floor((player.isDead-1)/3);
+					player.pain=PAIN_TIME;
+					if (player.fallTimer) {
+						player.fallTimer--;
+						sprite.z=player.fallHeight-(player.fallTimer/FALL_TIME*player.fallHeight);
+					}
+					if (player.killedBy)
+						SPRITE.setAngle(player.sprite,TRIGO.getAngleTo(
+							player.sprite.x,player.sprite.y,
+							player.killedBy.sprite.x,player.killedBy.sprite.y
+						));
+					sprite.aimable=false;
+					sprite.orient=false;
+					sprite.textureY=6;
+					if (deadFrame<5) sprite.textureX=deadFrame;
+					player.isDead++;
+					if (player.isDead>DEAD_TIME)
+						if (player.isKicked) removePlayer(player);
+						else if (gameModeData.gameRunning) respawnPlayer(player,-1,-1,-1);
+				}
+
+				// Logic
+				if (!player.isDead) {
+
+					// Run game only on player not waiting respawn
+					if (!player.waitRespawn) {
+						if (gameModeData.gameRunning) {
+							
+							// Controls (Local plugged controller only)
+							var control=GAMECONTROLS[player.controller];
+							if (control) {
+
+								var
+									walking=0,									
+									slowDown=control[player.actionButton]>0?gameModeData.aimRatio:1;
+								
+								zoomIn=weapon&&(slowDown<1)?weapon.aimSpeed:0;
+
+								if (weapon&&player.ammo&&!player.weaponReloading)
+									if ((weapon.canHoldTrigger&&(control[player.fireButton]>0))||(control[player.fireButton]==1)) {
+										var frontx=sprite.x-QMATH.cos(-sprite.angle)*0.8;
+										var fronty=sprite.y+QMATH.sin(-sprite.angle)*0.8;
+										if (weapon.fireSpark) addSpark(frontx,fronty,0,SPARKS[weapon.fireSpark],0);
+										if (weapon.shakeTime) applyShake(player,weapon.shakeStrength,QMATH.ceil(weapon.shakeTime*FPS));
+										if (vibrateOnWeapon&&weapon.rumble) CONTROLS.vibrate(player.controller,weapon.rumble);
+										if (settings.flashes) {
+											player.cameraLight=weapon.cameraLight;
+											player.cameraLightRamp=weapon.cameraLightRamp;
+										}									
+										if (weapon.isRay) {
+											var missed=true;
+											var bullets=weapon.smokeCount;
+											var aimables=weapon.aimCount;
+											for (var j=camera.aiming.length-1;j>=0;j--) { // Nearest targets first
+												var target=camera.aiming[j];
+												if (weaponCanHit(sprite,weapon,target)) {
+													missed=false;
+													var distance=TRIGO.getDistance(
+														sprite.x,sprite.y,
+														target.x,target.y
+													);
+													var damage=QMATH.ceil(weapon.damage*weapon.damageRatio/distance);
+													if (damage>weapon.damage) damage=weapon.damage;
+													if (settings.trails&&weapon.bulletTrail) addSparkLine(frontx,fronty,target.x,target.y,weapon.bulletTrail,SPARKS[weapon.bulletTrailSpark]);
+													giveDamage(player,target.player,damage,weapon.fragSymbol);
+													aimables--;
+													bullets--;
+													if (!aimables) break;
+												}
+											};
+											for (var i=0;i<bullets;i++) {
+												var ray=castRay(sprite.x,sprite.y,sprite.angle+weapon.angle-(QMATH.random()*weapon.angle*2),0.2,10,checkWalls);
+												if (settings.trails&&weapon.bulletTrail)
+													addSparkLine(frontx,fronty,ray.x,ray.y,weapon.bulletTrail,SPARKS[weapon.bulletTrailSpark]);
+												else if (!ray.miss)
+													addSpark(ray.x,ray.y,SPARK_VERTICALRANGE-(QMATH.random()*SPARK_VERTICALRANGE*2),SPARKS.smoke,0);
+											}
+											if (missed) triggerGameModeEvent("onPlayerMissed",[gameModeData,player]);
+										} if (weapon.isBullet)
+											addBullet(sprite.x,sprite.y,sprite.angle,sprite.width*2,BULLETS[weapon.bullet],player,weapon.fragSymbol);
+										else if (weapon.isMelee)
+											shootables.forEach(shootable=>{
+												if ((shootable!=player)&&!shootable.isDead&&(TRIGO.getDistance(frontx,fronty,shootable.sprite.x,shootable.sprite.y)<weapon.distance))
+													giveDamage(player,shootable,weapon.damage,weapon.fragSymbol);
+											});
+										player.recoilTimer=QMATH.ceil(RECOIL_TIME*weapon.recoil);										
+										player.weaponAnimate=true;
+										player.weaponAnimationFrame=0;
+										player.weaponFrame=0;
+										player.weaponReloading=QMATH.ceil(weapon.reloadTime*speedRatio);
+										player.weaponSpriteAnimationSpeed=QMATH.ceil(weapon.spriteAnimationSpeed*speedRatio);
+										player.weaponSpriteAnimationFrames=QMATH.ceil(weapon.spriteAnimationFrames*speedRatio)
+										player.ammo-=weapon.ammoPerShot;
+										fires(player,FIRINGSPRITE_TIME,weapon);
+										triggerGameModeEvent("onPlayerFire",[gameModeData,player]);
+										if (player.ammo<=0) player.ammo=0;
+									}
+								if (control[player.actionButton]==1) {
+									var coord=SPRITE.getTileInFront(sprite);
+									var tile=getLogicTile(coord[0],coord[1]);
+									if (tile.isDoor) {
+										var block=triggerGameModeEvent("onPlayerOpenDoor",[gameModeData,player,coord[0],coord[1]]);
+										if (!(tile.isBusy||block))
+											openDoor(coord);
+									}
+								}							
+								// Then move
+
+								var strafing=control.strafe>0;
+								var rotation=0;
+
+								if (!strafing) {
+									if (control.rotateRight>0) rotation=-buttonRotationSpeed;
+									if (control.rotateLeft>0) rotation=buttonRotationSpeed;									
+								}
+								if (control.rotateAxis) {
+									var len=control.rotateAxis[0];
+									if (QMATH.abs(len)>analogDeadZone) {
+										rotation=-((len-analogDeadZone)/analogRange)*analogRotationSpeed;
+										if (rotation>analogRotationSpeed) rotation=analogRotationSpeed;
+										if (rotation<-analogRotationSpeed) rotation=-analogRotationSpeed;										
+									}
+								}
+
+								if (control.moveAxis) {
+									var len=QMATH.sqrt( (control.moveAxis[1]*control.moveAxis[1]) + (control.moveAxis[0]*control.moveAxis[0]) );
+									if (len>analogDeadZone) {
+										walking=1;								
+										player.move.speed=((len-analogDeadZone)/analogRange)*player.maxSpeed*slowDown;
+										if (player.move.speed>player.maxSpeed) player.move.speed=player.maxSpeed;
+										player.move.angle=QMATH.atan2(-control.moveAxis[0],-control.moveAxis[1])+sprite.angle;
+									}
+								}
+
+								if (control.aimPointer)
+									rotation=-control.aimPointer[0]*mouseSensitivity;									
+								
+								if (rotation) SPRITE.rotateBy(sprite,rotation*slowDown);
+
+								var strafeUp=strafing?control.moveForward>0:control.strafeForward>0,
+									strafeDown=strafing?control.moveBackward>0:control.strafeBackward>0,
+									strafeRight=strafing?control.rotateRight>0:control.strafeRight>0,
+									strafeLeft=strafing?control.rotateLeft>0:control.strafeLeft>0;
+
+								if (strafeUp||strafeDown||strafeLeft||strafeRight) {
+									if (strafeUp>0) {
+										walking=1;
+										if (strafeRight) player.move.angle=sprite.angle+ANGLE_UPRIGHT;
+										else if (strafeLeft) player.move.angle=sprite.angle+ANGLE_UPLEFT;
+										else player.move.angle=sprite.angle+ANGLE_UP;
+									} else if (strafeDown>0) {
+										walking=1;
+										if (strafeRight) player.move.angle=sprite.angle+ANGLE_DOWNRIGHT;
+										else if (strafeLeft) player.move.angle=sprite.angle+ANGLE_DOWNLEFT;
+										else player.move.angle=sprite.angle+ANGLE_DOWN;
+									} else if (strafeRight>0) {
+										walking=1
+										player.move.angle=sprite.angle+ANGLE_RIGHT;
+									} else if (strafeLeft>0) {
+										walking=1
+										player.move.angle=sprite.angle+ANGLE_LEFT;
+									}
+									if (walking) player.move.speed=player.maxSpeed*slowDown;
+								} else {
+									if (control.moveForward>0) {
+										walking=1;
+										player.move.speed=player.maxSpeed*slowDown;
+										player.move.angle=sprite.angle;
+									} else if (control.moveBackward>0) {
+										walking=1;
+										player.move.speed=-player.maxSpeed*slowDown;
+										player.move.angle=sprite.angle;
+									}
+								}
+
+								// Calculate player movement vector
+
+								if (player.tile.jumpSpeed) {
+									
+									player.move.speed=0;
+									player.current.speed=player.tile.jumpSpeed/speedRatio;
+
+								} else if (player.tile.slideControl) {
+
+									player.weaponWave=0;
+									player.weaponWaveRatio=0;
+							
+									sumVector(
+										player.current,
+										player.current,
+										player.move.angle,
+										player.move.speed/player.tile.slideControl,
+										player.maxSpeed*player.tile.slideMaxSpeed
+									);
+									if (!walking&&player.tile.friction) player.current.speed*=player.tile.friction;
+
+									player.move.speed=0;
+
+								} else {
+
+									if (!walking&&player.move.speed) {
+										walking=1;
+										player.move.speed*=player.friction;
+										if (QMATH.abs(player.move.speed)<0.001) player.move.speed=0;
+									}
+
+									if (walking) {
+										player.weaponWave=(player.weaponWave+WEAPON_WAVESPEED)%PI2;
+										player.weaponWaveRatio=QMATH.abs(player.move.speed/player.maxSpeed);
+										player.current.angle=player.move.angle;
+										player.current.speed=player.move.speed;
+									}
+									else {
+										player.weaponWave=0;
+										player.weaponWaveRatio=0;
+										player.current.angle=0;
+										player.current.speed=0;
+									}
+
+								}
+
+								// Apply friction and player-decided movement effects
+
+								if (player.tile.friction)
+									player.current.speed*=player.tile.friction;
+
+								if (player.tile.dust&&player.current.speed) {
+									if (player.dustTimer) player.dustTimer--;
+									else {
+										player.dustTimer=QMATH.ceil(player.tile.dustTime*speedRatio);
+										addSpark(sprite.x,sprite.y,0,SPARKS[player.tile.dust],0,player);
+									}
+								}
+
+								// Sum environmental effects before applying
+
+								if (QMATH.abs(player.current.speed)<0.001) player.current.speed=0;
+
+								if (player.tile.applyAngle!==undefined) {
+									sumVector(
+										player.current,
+										player.apply,
+										player.tile.applyAngle,
+										player.tile.applySpeed,
+										player.maxSpeed
+									)
+								} else {
+									player.apply.angle=player.current.angle;
+									player.apply.speed=player.current.speed;
+								}
+
+								if (settings.weaponDrift)
+									if (rotation<0) {
+										if (player.weaponAngle<WEAPONANGLE_RANGE[1]) player.weaponAngle+=weaponAngleSpeed*(player.weaponAngle<0?2:1);
+									} else if (rotation>0) {
+										if (player.weaponAngle>WEAPONANGLE_RANGE[0]) player.weaponAngle-=weaponAngleSpeed*(player.weaponAngle>0?2:1);
+									} else {
+										if (QMATH.abs(player.weaponAngle)<weaponAngleSpeed) player.weaponAngle=0;
+										else if (player.weaponAngle>0)player.weaponAngle-=weaponAngleSpeed;
+										else player.weaponAngle+=weaponAngleSpeed;
+									}
+
+								// Apply final speed
+								player.walking=walking;
+								var hit=SPRITE.advanceBy(sprite,player.apply.angle,player.apply.speed,checkObstacles,checkBlocksFloor);
+								if (hit&&player.tile.bounciness) bounce(player.current,hit,player.tile.bounciness);							
+							}
+
+							// Movement logic (Net only)
+							if (player.isLocal) {
+								// Stepping lava/acid/etc.
+
+								if (gameTimer%STEPPING_TIME==0) {
+									if (player.tile.onwalk) {
+										if (player.tile.onwalk.damage) giveDamage(0,player,player.tile.onwalk.damage,SUICIDE_SYMBOL);
+									}
+								}
+								// Teleports
+								if (player.lastTeleport) {
+									if (!SPRITE.isColliding(sprite,teleports[player.lastTeleport].sprite))
+										player.lastTeleport=0;
+								} else
+									for (var k in teleports) {
+										if (SPRITE.isColliding(sprite,teleports[k].sprite)) {
+											var destination=teleports[k].data.gotoTeleport;
+											player.lastTeleport=destination;
+											if (vibrateOnTeleport) CONTROLS.vibrate(player.controller,VIBRATE_TELEPORT);
+											teleportPlayerAt(
+												player,
+												teleports[destination].sprite.x,
+												teleports[destination].sprite.y,
+												teleports[destination].sprite.angle
+											);
+											players.forEach(subplayer=>{
+												if (
+													(subplayer.id!=player.id)&&
+													!subplayer.isDead&&
+													SPRITE.isColliding(sprite,subplayer.sprite)
+												)
+													killPlayer(subplayer,player,TELEPORT_SYMBOL);
+											})
+											break;
+										}
+									}
+							}
+
+						}
+
+						// Invulnerability (Local & net)
+						if (player.invulnerability) {
+							player.invulnerability--;
+							sprite.visible=player.invulnerability%2;
+						} else sprite.visible=true;
+
+						// Screen shake
+						if (player.shakeTime) {
+							player.shakeTime--;
+							shakeX=-player.shakeStrength+(QMATH.random()*player.shakeStrength*2);
+							shakeY=-player.shakeStrength+(QMATH.random()*player.shakeStrength*2);
+						}
+
+						// Frame decision & sprite animations (Local & net)
+						player.floating=player.floating=player.tile.jumpSpeed||(player.tile.walkable==-1);
+						if (player.damageAnimation) {
+							player.damageAnimation--;
+							sprite.textureX=7;
+							sprite.textureY=6;
+							sprite.orient=false;
+						} else {
+							sprite.orient=true;
+							if (player.weaponSpriteAnimation) sprite.textureY=5;
+							else if (player.floating) sprite.textureY=2;
+							else if (player.walking) sprite.textureY=1+QMATH.floor((gameTimer/5)%4);
+							else sprite.textureY=0;
+						}
+						if (player.weaponSpriteAnimation) player.weaponSpriteAnimation--;
+
+						// HUD animations (Local only)
+						if (player.isLocal) {
+							if (player.weaponReloading) player.weaponReloading--;
+							if (weapon) {
+								if (player.weaponAnimate) {
+									player.weaponFrame=1+QMATH.floor(player.weaponAnimationFrame/player.weaponSpriteAnimationSpeed);
+									player.weaponAnimationFrame++;
+									if (player.weaponAnimationFrame>player.weaponSpriteAnimationFrames) {
+										player.weaponFrame=0;
+										player.weaponAnimate=false;
+										if (!player.ammo) removeWeapon(player);
+									}
+								}						
+							}					
+						}
+					}
+				}
+
+				// Force hidden sprite if it's waiting for position (Net only)
+				if (player.waitRespawn) {
+					sprite.visible=false;
+					sprite.aimable=false;
+				} else {
+
+					if (zoomIn) {
+						player.aimPercent+=zoomIn;
+						if (player.aimPercent>1) player.aimPercent=1;
+					} else 
+						if (player.aimPercent<0.1) player.aimPercent=0;
+						else player.aimPercent*=0.5;
+
+					// Player helpers update (Local & net)
+					player.tileX=QMATH.floor(sprite.x);
+					player.tileY=QMATH.floor(sprite.y);
+					player.tile=getLogicTile(player.tileX,player.tileY);
+
+					// Camera update (Local only)
+					if (player.isLocal) {						
+						camera.setLight(player.cameraLight);
+						camera.setPosZ(-sprite.z);
+						camera.setPosX(sprite.x);
+						camera.setPosY(sprite.y);
+						camera.setPitch(shakeX+sprite.pitch+RECOILSIZE*(player.recoilTimer/RECOIL_TIME));
+						camera.setAngleRot(shakeY+sprite.angle);
+						camera.setDirX(-1-(weapon.aimScale||0)*player.aimPercent);
+					}
+
+				}
+			} else if (player.isLocal) {
+				if (gameModeData.gameRunning) {
+					if (player.watchPlayer&&!player.watchPlayer.isDead&&player.watchTime) player.watchTime--;
+					else {
+						player.watchOn=false;
+						for (var k=0;k<playersCount;k++) {
+							player.watchPlayerId=(player.watchPlayerId+1)%playersCount;
+							player.watchPlayer=players[player.watchPlayerId];
+							if (!player.watchPlayer.isLocal&&!player.watchPlayer.isDead) {
+								player.watchOn=true;
+								player.watchTime=PLAYERWATCH_TIME;
+								break;
+							}
+						}
+					}
+					if (player.watchOn) {
+						camera.setLight(0);
+						camera.setPosZ(0);
+						camera.setPosX(player.watchPlayer.sprite.x);
+						camera.setPosY(player.watchPlayer.sprite.y);
+						camera.setPitch(0);
+						camera.setAngleRot(player.watchPlayer.sprite.angle);
+					}
+				} else player.watchOn=false;
+			}
+		};
+		if (gameModeData.gameRunning) {
+			triggerGameModeEvent("onFrame",[gameModeData]);
+			if (!netEnabled||NETPLAY.isMaster) {
+				secondTimer--;
+				if (!secondTimer) {
+					secondTimer=FPS;
+					triggerGameModeEvent("onSecondPassed",[gameModeData]);
+					if (netEnabled) NETPLAY.broadcastEvent([NETEVENT_SECONDPASSED]);
+				}
+			}
+		}
+	}
+
+	function manageRendering(ctx) {
+		if (gameModeData.gameRunning) RC.tick();
+		for (var p=0;p<playersCount;p++) {
+			player=players[p];
+			var camera=player.camera;
+			var weapon=player.weapon;
+
+			if (!player.fake) {
+
+				if (player.playing) {
+					// Camera
+					camera.render();
+					// Render camera
+					camera.blit(ctx,player.cameraRenderX,player.cameraRenderY);
+					if (player.invulnerability) {
+						var alpha=0.7+QMATH.sin_(player.invulnerability/2)*0.3
+						CANVAS.fillRect(
+							ctx,INVULNERABILITY_COLOR,alpha,player.cameraRenderX,player.cameraRenderY+player.cameraScreenHeight-4,player.cameraScreenWidth,4
+						);
+						CANVAS.fillRect(
+							ctx,INVULNERABILITY_COLOR,alpha,player.cameraRenderX,player.cameraRenderY,player.cameraScreenWidth,4
+						);
+						CANVAS.fillRect(
+							ctx,INVULNERABILITY_COLOR,alpha,player.cameraRenderX,player.cameraRenderY+4,4,player.cameraScreenHeight-8
+						);
+						CANVAS.fillRect(
+							ctx,INVULNERABILITY_COLOR,alpha,player.cameraRenderX+player.cameraScreenWidth-4,player.cameraRenderY+4,4,player.cameraScreenHeight-8
+						);
+					}
+
+					// Render weapon			
+					if (weapon)	{
+						var wavex=QMATH.sin(player.weaponWave)*waveHeight*player.weaponWaveRatio;
+						var wavey=QMATH.abs(QMATH.sin(player.weaponWave+PI_2))*waveWidth*player.weaponWaveRatio;
+						CANVAS.blit(
+							ctx,WEAPONSSPRITES.node,0,0,
+							player.weaponAngle,1,
+							1+(0.5*player.aimPercent)+(player.recoilTimer/RECOIL_TIME),
+							0,
+							player.weaponFrame*WEAPONSSPRITES.tileWidth,
+							weapon.spriteY*WEAPONSSPRITES.tileHeight,
+							WEAPONSSPRITES.tileWidth,
+							WEAPONSSPRITES.tileHeight,
+							player.weaponX+wavex,
+							QMATH.floor(player.weaponY+QMATH.abs(player.weaponAngle*player.weaponTilt)+(player.aimMovement*weapon.aimScale*player.aimPercent)+wavey),
+							player.weaponWidth,player.weaponHeight
+						);
+						if (reticleColor&&(weapon.reticle||gameModeData.reticleMode)&&!player.weaponReloading)
+							CANVAS.fillRect(ctx,reticleColor,1,QMATH.floor(player.reticleX+wavex),QMATH.floor(player.reticleY+wavey),2,2);
+					}
+
+					// Render effects
+					if (player.pain) {
+						CANVAS.fillRect(
+							ctx,
+							PAIN_COLOR,player.pain/PAIN_TIME*PAIN_ALPHA,
+							player.cameraRenderX,player.cameraRenderY,
+							player.cameraScreenWidth,player.cameraScreenHeight
+						);
+						player.pain--;
+					}
+					if (player.teleportTimer) {
+						CANVAS.fillRect(
+							ctx,
+							TELEPORT_COLOR,player.teleportTimer/TELEPORT_TIME*TELEPORT_ALPHA,
+							player.cameraRenderX,player.cameraRenderY,
+							player.cameraScreenWidth,player.cameraScreenHeight
+						);
+						player.teleportTimer--;
+					}
+					// Render radar
+					player.radar.forEach(item=>{
+						var distance=TRIGO.getDistance(player.sprite.x,player.sprite.y,item.sprite.x,item.sprite.y);
+						if (distance<(item.radarRange||gameModeData.radarDistance)) {
+							var angle=TRIGO.getAngleTo(player.sprite.x,player.sprite.y,item.sprite.x,item.sprite.y)-player.sprite.angle+gameModeData.radarAngle;
+							var rx=player.radarSize*QMATH.sin(angle);
+							var ry=player.radarSize*QMATH.cos(angle);
+							CANVAS.blit(ctx,HUD.node,0,0,0,1,1,0,distance<3?121:distance<6?125:129,item.radarY,4,4,QMATH.floor(player.radarCX-rx),QMATH.floor(player.radarCY-ry),4,4);
+						}
+					});
+					// Render hud
+					CANVAS.print(ctx,FONT,player.fontColor,player.cameraRenderX+2,player.cameraRenderY+player.cameraScreenHeight-FONT.tileHeight-2,HEALTH_SYMBOL+player.health);
+					if (player.damageMultiplier!=1)
+						CANVAS.print(ctx,FONT,QMATH.floor(gameTimer/BLINK_TIME)&2?player.fontColor:FONTPALETTE.WHITE,player.cameraRenderX+2,player.cameraRenderY+player.cameraScreenHeight-FONT.tileHeight*3-1,"DMG x"+player.damageMultiplier);
+					if (weapon)
+						CANVAS.print(ctx,FONT,player.fontColor,player.cameraRenderX+2,player.cameraRenderY+player.cameraScreenHeight-FONT.tileHeight*2-1,AMMO_SYMBOL+player.ammo);
+				} else {
+					if (player.watchOn) {
+						camera.render();
+						camera.blit(ctx,player.cameraRenderX,player.cameraRenderY);
+						CANVAS.printCenter(ctx,FONT,player.watchPlayer.fontColor,player.watchX,player.watchY,"Watch "+player.watchPlayer.label);
+					} else CANVAS.fillRect(ctx,PALETTE.DARKPURPLE,1,player.cameraRenderX,player.cameraRenderY,player.cameraScreenWidth,player.cameraScreenHeight);
+				}
+				
+				triggerGameModeEvent("onDrawHud",[gameModeData,player,ctx,player.cameraScreenWidth,player.cameraScreenHeight]);
+
+				// Particles
+				player.particles.render(ctx);
+
+				// Logging
+				if (player.log) {
+					CANVAS.printCenter(ctx,FONT,FONTPALETTE.WHITE,player.logX,player.logY,player.log);
+					player.logTimer++;
+					if (player.logTimer>LOG_TIME) player.log=0;
+				}
+
+				// Zooming message
+				if (player.message) {			
+					CANVAS.printCenter(
+						ctx,FONT,
+						QMATH.floor(gameTimer/BLINK_TIME)&2?player.messageColor1:player.messageColor2,
+						player.messageX,player.messageY,
+						player.message,
+						0,0,0,1,
+						player.messageTimer<MESSAGEZOOM_TIME?
+							(player.messageScale*(player.messageTimer/MESSAGEZOOM_TIME))||0.01
+						:
+							player.messageScale
+					);
+					if (player.messageTimer<MESSAGE_TIME) player.messageTimer++;
+					else if (player.messageVolatile) player.message=0;
+				}
+
+				// Debug
+				if (_DEBUG) {
+
+					var isaiming=false,distance=0,angle=0,aimIds="";
+
+					if (weapon) {
+
+						camera.aiming.forEach(target=>{
+							var sprite=player.sprite;
+
+							var distance=TRIGO.getDistance(
+								sprite.x,sprite.y,
+								target.x,target.y
+							);
+							var angle=QMATH.abs(TRIGO.getShortestAngle(
+								TRIGO.getAngleTo(
+									sprite.x,sprite.y,
+									target.x,target.y
+								),
+								sprite.angle
+							));
+							if (angle>3) debugger;
+							if ((angle<weapon.angle*(weapon.distanceRatio/distance))) {
+								isaiming=true;
+								aimIds+="*"+target.player.label.substr(0,1)+" ";	
+							} else aimIds+="_"+target.player.label.substr(0,1)+" ";	
+							
+						})
+					}
+
+					CANVAS.print(
+						ctx,FONT,
+						isaiming?FONTPALETTE.YELLOW:FONTPALETTE.WHITE,
+						player.cameraRenderX,player.cameraRenderY+(FONT.tileHeight*2),
+						"Aim:"+aimIds
+					);
+					CANVAS.print(
+						ctx,FONT,
+						isaiming?FONTPALETTE.YELLOW:FONTPALETTE.WHITE,
+						player.cameraRenderX,player.cameraRenderY+(FONT.tileHeight*3),
+						"D:"+roundNumber(distance)+" A:"+roundNumber(angle)
+					);
+					CANVAS.print(
+						ctx,FONT,
+						FONTPALETTE.WHITE,
+						player.cameraRenderX,player.cameraRenderY+(FONT.tileHeight*4),
+						"YOU:A:"+roundNumber(player.sprite.angle)
+					);
+					CANVAS.print(
+						ctx,FONT,
+						FONTPALETTE.BLUE,
+						player.cameraRenderX,player.cameraRenderY+(FONT.tileHeight*5),
+						"PACK:"+_PACKETS
+					);
+				}
+			}
+		};
+		if (drawPanel)
+			CANVAS.fillRect(ctx,PALETTE.BLACK,1,drawPanelX,drawPanelY,drawPanelWidth,drawPanelHeight);
+	}
+
+	this.frame=function(){
+		if (netEnabled) NETPLAY.startFrame(players,predictorPrepare,predictorApply,checkObstacles,checkBlocksFloor);
+		var triggerAlive;
+		gameTimer=(gameTimer+1)%400;
+
+		switch (gameState) {
+			case 0:{ // Ready
+				if (readyGoTimer==READY_TIME) {
+					playAnnouncer("speak_ready");
+					if (settings.guiParticles) TRANSITION.particles.addParticlesCluster(40,HSCREEN_WIDTH,HSCREEN_HEIGHT,0,1,PALETTE.YELLOW);
+				}
+				if (!netEnabled||NETPLAY.isMaster) {
+					if (readyGoTimer) readyGoTimer--;
+					else {	
+						readyGoTimer=GO_TIME;
+						gameState++;
+						if (netEnabled) NETPLAY.broadcastEvent([NETEVENT_GO]);
+					}
+				} else readyGoTimer=1;
+				break;
+			}
+			case 1:{ // Go!
+				if (readyGoTimer==GO_TIME) {
+					playAnnouncer("speak_go");
+					playMusic()
+					if (settings.guiParticles) TRANSITION.particles.addParticlesCluster(40,HSCREEN_WIDTH,HSCREEN_HEIGHT,0,0,PALETTE.YELLOW);
+				}
+				if (readyGoTimer) readyGoTimer--;
+				else gameState++;
+				manageLogic();
+				break;
+			}
+			case 2:{ // Play
+				manageLogic();
+				break;
+			}
+			case 100:{ // Game over
+				if (TRANSITION.isFree) {
+					if (readyGoTimer==0) {
+						stopMusic();
+						readyGoTimer=1;
+					} else {
+						var quitting=true;
+						if (SYSTEMCONTROLS.cancel)
+							quitting=true;
+						else
+							for (var p=0;p<playersCount;p++) {
+								player=players[p];
+								if (player.controller&&(!GAMECONTROLS[player.controller]||!GAMECONTROLS[player.controller].fire)) {
+									quitting=false;
+									break;
+								}
+							}
+						if (quitting) abortTimer++;
+						else abortTimer=0;
+						if (abortTimer>=ABORT_TIME) {
+							TRANSITION.end(gameModeData);
+						}
+					}
+					manageLogic();
+				}
+				break;
+			}
+			case 200:{ // Abort
+				stopMusic();
+				break;
+			}
+		}
+
+		if (gameState<100)
+			if (SYSTEMCONTROLS.cancel>0) {
+				abortTimer++;
+				if (abortTimer>=ABORT_TIME) abortGame();
+			} else abortTimer=0;
+
+		// Netplay
+		if (netEnabled) {
+			var events=NETPLAY.endFrame(players);
+			if (_DEBUG) _PACKETS=events?events.length:0;
+			if (events)
+				events.forEach(event=>{
+					switch (event[0]) {
+						case NETEVENT_GIVEDAMAGE:{							
+							giveDamage(solveNetId(event[1]),solveNetId(event[2]),event[3],event[4],true);
+							break;
+						}
+						case NETEVENT_ADDSPARK:{
+							addSpark(event[1],event[2],event[3],SPARKS[event[4]],event[5],solveNetId(event[6]),true);
+							break;
+						}
+						case NETEVENT_ADDBULLET:{
+							addBullet(event[1],event[2],event[3],event[4],BULLETS[event[5]],solveNetId(event[6]),event[7],event[8],true);
+							break;
+						}
+						case NETEVENT_PICKUP:{
+							pickup(event[1],true);
+							break;
+						}
+						case NETEVENT_ABORT:{
+							abortGame();							
+							break;
+						}
+						case NETEVENT_OPENDOOR:{
+							openDoor(event[1],true);
+							break;
+						}
+						case NETEVENT_PLAYERLOG:{
+							playerLog(solveNetId(event[1]),event[2],event[3],true);
+							break;
+						}
+						case NETEVENT_KILLPLAYER:{
+							killPlayer(solveNetId(event[1]),solveNetId(event[2]),event[3],true);
+							break;
+						}
+						case NETEVENT_ADDSPARKLINE:{
+							addSparkLine(event[1],event[2],event[3],event[4],event[5],SPARKS[event[6]],true);
+							break;
+						}
+						case NETEVENT_USEDSPAWNPOINT:{
+							removeFromSpawnpointsBag(event[1]);
+							break;
+						}
+						case NETEVENT_SECONDPASSED:{
+							triggerGameModeEvent("onSecondPassed",[gameModeData]);
+							break;
+						}
+						case NETEVENT_GO:{
+							readyGoTimer=GO_TIME;
+							gameState=1;
+							break;
+						}
+						case NETEVENT_GAMEMODEEVENT:{
+							event[2].unshift(gameModeData);
+							triggerGameModeEvent(event[1],event[2]);	
+							break;
+						}
+						case NETEVENT_ENDGAME:{
+							endGame(true);
+							break;
+						}
+						case NETEVENT_GIVEINVULNERABILITY:{
+							giveInvulnerability(solveNetId(event[1]),event[2],true);
+							break;
+						}
+						case NETEVENT_SETDAMAGEMULTIPLIER:{
+							setDamageMultiplier(solveNetId(event[1]),event[2],true);
+							break;
+						}
+						case NETEVENT_FIRES:{
+							fires(solveNetId(event[1]),event[2],WEAPONS[event[3]],true);
+							break;
+						}
+						case NETEVENT_RESPAWNPLAYER:{
+							respawnPlayer(solveNetId(event[1]),event[2],event[3],event[4],event[5],true);
+							break;
+						}
+						case NETEVENT_KICKPLAYER:{
+							kickPlayer(solveNetId(event[1]),true);
+							break;
+						}
+						case NETEVENT_TELEPORTPLAYERAT:{
+							teleportPlayerAt(solveNetId(event[1]),event[2],event[3],event[4],true);
+							break;
+						}
+						case NETEVENT_EXPLODEBULLET:{
+							var trigger=bulletIndex[event[1]];
+							if (trigger) {
+								trigger.exploded=true;
+								trigger.nonet=true;
+							}
+							break;
+						}
+					}
+			});
+			NETPLAY.flushFrame();
+		}
+
+		return TRANSITION.getState();
+	}
+
+	this.render=function(ctx) {
+
+		manageRendering(ctx);
+
+		switch (gameState) {
+			case 0:{ // Ready				
+				CANVAS.printCenter(
+					ctx,FONT,QMATH.floor(gameTimer/BLINK_TIME)&2?FONTPALETTE.YELLOW:FONTPALETTE.WHITE,
+					HSCREEN_WIDTH,HSCREEN_HEIGHT,
+					"READY",
+					0,0,0,1,READYGOSCALE
+				);
+				CANVAS.fillRect(ctx,PALETTE.BLACK,1,0,NOTICEY,SCREEN_WIDTH,FONT.tileHeight);
+				CANVAS.printCenter(ctx,FONT,FONTPALETTE.WHITE,HSCREEN_WIDTH,NOTICETEXTY,quitNotice);
+				break;
+			}
+			case 1:{ // Go!
+				CANVAS.printCenter(
+					ctx,FONT,QMATH.floor(gameTimer/FASTBLINK_TIME)&2?FONTPALETTE.YELLOW:FONTPALETTE.WHITE,
+					HSCREEN_WIDTH,HSCREEN_HEIGHT,
+					"GO",
+					0,0,0,1,READYGOSCALE
+				);
+				break;
+			}
+			case 100:{
+				if (!abortTimer) {
+					CANVAS.fillRect(ctx,PALETTE.BLACK,1,0,NOTICEY,SCREEN_WIDTH,FONT.tileHeight);		
+					CANVAS.printCenter(ctx,FONT,FONTPALETTE.WHITE,HSCREEN_WIDTH,NOTICETEXTY,"All Players hold fire to quit.");
+				}
+				break;
+			}
+		}
+
+		// Abort bar
+		if (abortTimer) {				
+			CANVAS.fillRect(ctx,PALETTE.BLACK,1,0,NOTICEY,SCREEN_WIDTH,FONT.tileHeight);
+			CANVAS.fillRect(ctx,PALETTE.RED,1,0,NOTICEY,QMATH.floor(SCREEN_WIDTH*(abortTimer/ABORT_TIME)),FONT.tileHeight);
+			CANVAS.printCenter(ctx,FONT,FONTPALETTE.WHITE,HSCREEN_WIDTH,NOTICETEXTY,"Quitting game in "+QMATH.ceil((ABORT_TIME-abortTimer)/FPS)+"sec...");
+		}
+
+		TRANSITION.render(ctx);
+
+	}
+}

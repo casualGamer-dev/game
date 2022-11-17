@@ -89,7 +89,7 @@ const
 	ANNOUNCER_MATCHFLOW=4,
 
 	// Game modes constants
-	DRONES_MAXCOUNT=30,
+	DRONES_MAXCOUNT=50,
 
 	// Default lights
 	LIGHTS={

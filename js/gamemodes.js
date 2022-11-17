@@ -694,7 +694,7 @@ const
 		hordeTimed:{
 			onMatchBegin:function(data) {
 				var maxTime=600; // 10 Minutes
-				data.droneStartDifficulty=1*(0.25*(data.droneSpeed+1))/data.speedRatio;
+				data.droneStartDifficulty=1*(0.5*(data.droneSpeed+1))/data.speedRatio;
 				data.droneEndDifficulty=10*(0.25*(data.droneDifficulty+1))/data.speedRatio;
 				data.droneSpeed=data.droneStartDifficulty/data.speedRatio;
 				data.difficultyPerSecond=(data.droneEndDifficulty-data.droneStartDifficulty)/maxTime;

@@ -1,1 +1,1151 @@
-GAMEMODEMODULES.arcadeMode={onGameModeSet:function(e){for(var r in DEFAULT_CONFIGS.gameplay)e[r]=DEFAULT_CONFIGS.gameplay[r];e.startHp=100,e.healing=QMATH.ceil(e.startHp/4),e.invulnerabilityTime=e.FPS,e.damagePercent=1,e.useHotspot=!0,e.camperingLimit=4,e.camperingNotice=2,e.camperingDistance=5,e.orderScale=1+(e.players.length-1)*.5,e.maxLevels=20,e.droneStart={bonusPerLevel:100,pointsPerDrone:10,droneSpeed:.5/e.speedRatio,droneSight:10,droneSpawnDistance:5,droneExplodeDistance:1,droneDamage:30,droneDamageRatio:.5,droneMaxDistance:1,droneHealth:100,droneAggroTime:3*e.speedRatio,droneIntensity:5+QMATH.ceil(5*e.players.length),droneFloatTime:e.speedRatio,droneFloatTimer:0},e.droneEnd={bonusPerLevel:3e3,pointsPerDrone:1e3,droneSpeed:5/e.speedRatio},e.collectables=[];for(var o=0;o<10;o++)e.collectables.push(e.RC.prepareSprite({pickable:!1,width:.5,height:.5,textures:SPRITETEXTURES}));for(var r in e.droneDelta={},e.droneEnd)e.droneDelta[r]=(e.droneEnd[r]-e.droneStart[r])/e.maxLevels;for(var r in e.droneStart)e[r]=e.droneStart[r]},onMatchBegin:function(e){e.order={running:!1,type:"_wait"},e.dronesKilledLevel=0,e.comboTimerLength=5*e.speedRatio,e.orderSequence=[],e.orderLevel=0,e.startHp=100,e.orderWait=3,e.levelLabel="",e.score=0,e.animateLights=!1,e.orderWaitText="Get ready!",e.defaultAimRatio=e.aimRatio,e.defaultDoorOpeningTime=e.doorOpeningTime,e.defaultRadarDistance=e.radarDistance,e.lives=3,e.livesText="";for(var r=0;r<e.lives;r++)e.livesText+=LIVES_SYMBOL;for(var o in e.livesGap=CANVAS.pixelStrLen(FONT,e.livesText),e.LIGHTSSPEED=QMATH.ceil(e.speedRatio/2),e.LIGHTS={tintColorR:{suffix:"TintColorR"},tintColorG:{suffix:"TintColorG"},tintColorB:{suffix:"TintColorB"},overallLight:{suffix:"OverallLight"},overallTint:{suffix:"OverallTint"},ceilingLight:{suffix:"CeilingLight"},ceilingTint:{suffix:"CeilingTint"},tintBase:{suffix:"TintBase"},tintRamp:{suffix:"TintRamp"},skyboxTint:{suffix:"SkyboxTint"},skyboxLight:{suffix:"SkyboxLight"},floorLight:{suffix:"FloorLight"},floorTint:{suffix:"FloorTint"},wallLight:{suffix:"WallLight"},wallTint:{suffix:"WallTint"},wallCornerLight:{suffix:"WallCornerLight"},wallCornerTint:{suffix:"WallCornerTint"},spritesLight:{suffix:"SpritesLight"},spritesTint:{suffix:"SpritesTint"},shadowLight:{suffix:"ShadowLight"},shadowTint:{suffix:"ShadowTint"}},e.LIGHTS){var t=e.RC["get"+e.LIGHTS[o].suffix]();e.LIGHTS[o].default=t,e.LIGHTS[o].set=t,e.LIGHTS[o].current=t,e.LIGHTS[o].setter="set"+e.LIGHTS[o].suffix}for(var o in e.WEAPONSLIST=[],WEAPONS)e.WEAPONSLIST.push(o);for(var o in e.FONTCOLORSLIST=[],FONTPALETTE)e.FONTCOLORSLIST.push(FONTPALETTE[o])},onCreatePlayer:function(e,r){r.team=0,r.combo=0,r.comboTimer=0,r.campering=1,r.isCampering=!1},endMission:function(e,r,o,t){if(e.netEnabled&&t&&e.broadcastGameModeEvent("endMission",[r,o]),e.order.running||o){if(r)e.playAnnouncer("speak_missioncleared"),e.orderWaitText="Success!",e.orderWait=4,e.playEffect("point"),e.players.forEach(r=>{e.playerLog(r,e.LOGLEVEL_IMPORTANT_GOOD,"CLEARED",!0)}),e.netMaster&&e.triggerGameModeEvent("increaseScore",[e,QMATH.ceil(e.bonusPerLevel*e.dronesKilledLevel),!0]),e.players.forEach(r=>{r.isDead||(r.isLocal&&(r.health+=e.healing,r.health>e.startHp&&(r.health=e.startHp)),e.giveInvulnerability(r,e.invulnerabilityTime,!0))});else{if(e.order.running?e.playAnnouncer("speak_youfailed"):e.playAnnouncer("speak_fragno0"),o){e.lives--,e.lives<=0&&(e.lives=0),e.livesText="";for(var a=0;a<e.lives;a++)e.livesText+=LIVES_SYMBOL;e.livesGap=CANVAS.pixelStrLen(FONT,e.livesText)}else e.players.forEach(r=>{if(!r.isDead&&r.isLocal){var o=QMATH.floor(.25*r.health);e.giveDamage(0,r,o,SUICIDE_SYMBOL)}});0==e.lives?(e.endGame(),e.playAnnouncer("speak_gameover"),e.players.forEach(r=>{e.playerLog(r,e.LOGLEVEL_ENDGAME_BAD,"GAME OVER",!0)}),e.orderWaitText="Sorry..."):(e.players.forEach(r=>{e.playerLog(r,e.LOGLEVEL_IMPORTANT_BAD,o?"LIFE LOST":"FAILURE",!0)}),e.orderWaitText=o?"Life lost!":"Failure!",e.orderWait=QMATH.floor(e.DEAD_TIME/e.speedRatio)+3)}}if(e.order.running){for(var i in e.order={running:!1,type:"_wait"},e.droneDelta)e[i]=e.droneStart[i]+e.droneDelta[i]*e.orderLevel;for(var i in e.animateLights=!0,e.LIGHTS)e.LIGHTS[i].set=e.LIGHTS[i].default;e.players.forEach(e=>{e.fireButton="fire",e.actionButton="action",e.defaultFriction=.7,e.defaultZ=0,e.defaultPitch=0,e.maxSpeed=e.defaultMovementSpeed,e.isOnHotspot=!1,e.friction=.7,e.isDead||(e.sprite.z=0,e.sprite.pitch=0)}),e.goldDrones=0,e.damagePercent=1,e.aimRatio=e.defaultAimRatio,e.doorOpeningTime=e.defaultDoorOpeningTime,e.radarDistance=e.defaultRadarDistance,e.radarAngle=0,e.reticleMode=0,e.droneIntensity=e.droneStart.droneIntensity,e.droneSight=e.droneStart.droneSight,e.collectables.forEach(r=>{r.pickable=!1,e.RC.removeSprite(r)})}},showCollectable:function(e,r,o,t,a,i,n,l){e.netEnabled&&l&&e.broadcastGameModeEvent("showCollectable",[r,o,t,a,i,n]);var s=e.collectables[r];s.pickable=!0,s.x=o,s.y=t,s.textureX=a,s.textureY=i,s.spriteShineSpeed=n&&4,s.spriteShineLight=n&&.3,s.spriteFloat=n&&.03,s.spriteFloatSpeed=n&&4,e.RC.addSprite(s)},collectCollectable:function(e,r,o){e.netEnabled&&o&&e.broadcastGameModeEvent("collectCollectable",[r]);var t=e.collectables[r];t.pickable&&(t.pickable=!1,e.RC.removeSprite(t),e.playEffect("point",t.x,t.y)),e.netMaster&&e.triggerGameModeEvent("decreaseCounter",[e,"findCollectables",e.order.onFindCollectablesSuccess,!0])},startMission:function(e,r,o){switch(e.orderLevel++,e.levelLabel="Lv."+e.orderLevel,e.levelGap=CANVAS.pixelStrLen(FONT,e.levelLabel),e.netEnabled&&o&&e.broadcastGameModeEvent("startMission",[r]),r.id){case"reticleMode":e.order={type:"reticleMode",label:"Reticle on",time:30,onTimeSuccess:!0},e.reticleMode=1;break;case"radarAngle":e.order={type:"radarAngle",label:r.label,time:30,onTimeSuccess:!0},e.radarAngle=r.radarAngle;break;case"radarDistance":e.order={type:"radarDistance",label:r.label,time:30,onTimeSuccess:!0},e.radarDistance*=r.radarDistanceRatio;break;case"invertButtons":e.order={type:"invertButtons",label:"Invert buttons",time:30,onTimeSuccess:!0},e.players.forEach(e=>{e.fireButton="action",e.actionButton="fire"});break;case"setFriction":e.order={type:"setFriction",label:r.label,time:30,onTimeSuccess:!0},e.players.forEach(e=>{e.friction=r.friction,e.defaultFriction=r.friction});break;case"killGoldDrones":e.order={type:"killGoldDrones",goldDrones:r.goldDrones,onGoldDronesSuccess:!0,time:60,onTimeSuccess:!1},e.goldDrones=r.goldDrones+2,e.droneIntensity=QMATH.ceil(1.5*e.droneIntensity)+r.goldDrones;break;case"distract":e.order={type:"distract",label:"Distract",time:30,onTimeSuccess:!0},e.players.forEach(e=>{e.defaultPitch=.3,e.sprite.pitch=.3});break;case"shrink":e.order={type:"shrink",label:"Shrink",time:30,onTimeSuccess:!0},e.players.forEach(e=>{e.defaultZ=e.fallHeight,e.sprite.z=e.fallHeight});break;case"findCollectables":if(e.order={type:"findCollectables",findCollectables:r.collectablesAmount,onFindCollectablesSuccess:!0,item:r.item,time:90,onTimeSuccess:!1},e.netMaster)for(var t=0;t<r.collectablesAmount;t++){var a=e.mapData.freepoints[QMATH.floor(QMATH.random()*e.mapData.freepoints.length)];e.triggerGameModeEvent("showCollectable",[e,t,a.x+.5,a.y+.5,r.itemTextureX,r.itemTextureY,r.itemAnimated,!0])}break;case"alternateKillDrones":e.order={type:"alternateKillDrones",alternateKillDrones:r.alternateKillDrones,onAlternateKillDronesSuccess:!0,time:60,onTimeSuccess:!1};break;case"dontGetDamage":e.order={type:"dontGetDamage",label:"No damage",checkDamage:!0,onCheckDamageSuccess:!1,time:60,onTimeSuccess:!0};break;case"killDontMiss":e.order={type:"killDontMiss",checkMissed:!0,onMissSuccess:!1,droneAmount:r.droneAmount,onDroneAmountSuccess:!0,time:60,onTimeSuccess:!1};break;case"droneSpeed":e.order={type:"droneSpeed",label:r.label,time:30,onTimeSuccess:!0},e.droneSpeed*=r.droneSpeed;break;case"lights":for(var i in e.order={type:"lights",label:r.label,time:30,onTimeSuccess:!0},e.animateLights=!0,r.lights)e.LIGHTS[i].set=r.lights[i];break;case"killDrones":e.order={type:"killDrones",droneAmount:QMATH.ceil(r.droneAmount*e.orderScale),onDroneAmountSuccess:!0,time:60,onTimeSuccess:!1};break;case"onlyWeapon":e.order={type:"onlyWeapon",label:WEAPONS[r.weapon].shortLabel+" only",onlyWeapon:r.weapon,time:60,onTimeSuccess:!0},e.players.forEach(o=>{o.weapon&&o.weapon!=r.weapon&&e.giveWeapon(o,r.weapon)});break;case"unlimitedAmmo":e.order={type:"unlimitedAmmo",label:INFINITE_SYMBOL+" Ammo",infiniteAmmo:!0,time:30,onTimeSuccess:!0};break;case"reloadTimeRatio":e.order={type:"reloadTimeRatio",label:r.label,reloadTimeRatio:r.reloadTimeRatio,time:30,onTimeSuccess:!0};break;case"moveSpeedRatio":e.order={type:"moveSpeedRatio",label:r.label,time:60,onTimeSuccess:!0},e.players.forEach(e=>{e.maxSpeed=e.defaultMovementSpeed*r.moveSpeedRatio});break;case"fireAndRandom":e.order={type:"fireAndRandom",label:"Fire & Random",fireAndRandom:!0,time:30,onTimeSuccess:!0};break;case"doorStuck":e.order={type:"doorStuck",label:"Door stuck",doorStuck:!0,time:30,onTimeSuccess:!0};break;case"damagePercent":e.order={type:"damagePercent",label:r.label,time:60,onTimeSuccess:!0},e.damagePercent=r.damagePercent;break;case"aimRatio":e.order={type:"aimRatio",label:r.label,time:60,onTimeSuccess:!0},e.aimRatio=void 0==r.setAimRatio?e.defaultAimRatio*r.aimRatio:r.setAimRatio;break;case"noWeapons":e.order={type:"noWeapons",label:"No weapons",noWeapons:!0,time:30,onTimeSuccess:!0},e.players.forEach(r=>{r.weapon&&e.removeWeapon(r)});break;case"noDoors":e.order={type:"noDoors",label:"No doors",time:30,onTimeSuccess:!0},e.doorOpeningTime=30*e.speedRatio,e.mapData.doors.forEach(r=>{e.openDoor(r)});break;case"randomWeapons":e.order={type:"randomWeapons",label:"Random weapon",randomWeapons:!0,time:60,onTimeSuccess:!0};break;case"droneIntensity":e.order={type:"droneIntensity",label:r.label,time:60,onTimeSuccess:!0},e.droneIntensity*=r.droneIntensity;break;case"getCombo":e.order={type:"getCombo",label:"Get combo x"+r.getCombo,getCombo:r.getCombo,time:30,onTimeSuccess:!1};break;case"reachPoint":e.order={type:"reachPoint",label:r.label,reach:r.reach,onReachSuccess:!0,time:30,onTimeSuccess:!1};break;case"hotspotPoints":e.order={type:"hotspotPoints",hotspotPoints:r.hotspotPoints,useHotspot:!0,onHotspotPointsSuccess:!0,time:30,onTimeSuccess:!1};break;case"killDronesOnHotspot":e.order={type:"killDronesOnHotspot",useHotspot:!0,killDronesOnHotspot:r.killDronesOnHotspot,onKillDronesOnHotspotSuccess:!0,time:60,onTimeSuccess:!1};break;case"stealthFrags":e.order={type:"stealthFrags",stealthFrags:r.stealthFrags,onStealthFragsSuccess:!0,time:60,onTimeSuccess:!1},e.droneSight/=2}e.playAnnouncer("speak_newmission"),e.dronesKilledLevel=0,void 0!==r.time&&(e.order.time=r.time),void 0!==r.color&&(e.order.color=r.color),e.order.running=!0,e.players.forEach(r=>{r.isLocal&&e.playerLog(r,e.LOGLEVEL_IMPORTANT_GOOD,"NEW MISSION")})},clearGame:function(e,r){e.netEnabled&&r&&e.broadcastGameModeEvent("clearGame",[]),e.endGame(),e.playAnnouncer("speak_cleared"),e.players.forEach(r=>{r.isLocal&&e.playerLog(r,e.LOGLEVEL_ENDGAME_GOOD,"CLEARED",!0)}),e.orderWaitText="Well done!"},newOrder:function(e){if(e.orderLevel+1>e.maxLevels)e.triggerGameModeEvent("clearGame",[e,!0]);else if(e.netMaster){if(!e.orderSequence.length){for(var r in e.orderSequence=[{id:"reticleMode"},{id:"hotspotPoints",hotspotPoints:10},{id:"killDronesOnHotspot",killDronesOnHotspot:3},{id:"stealthFrags",stealthFrags:5},{id:"killDontMiss",droneAmount:5},{id:"dontGetDamage"},{id:"alternateKillDrones",alternateKillDrones:5},{id:"findCollectables",item:"sleeper",itemTextureX:6,itemTextureY:3,time:60,itemAnimated:!1,collectablesAmount:1},{id:"findCollectables",item:"cards",itemTextureX:4,itemTextureY:4,itemAnimated:!0,collectablesAmount:5},{id:"killGoldDrones",goldDrones:3},{id:"killDrones",droneAmount:10},{id:"droneIntensity",label:"Invasion",droneIntensity:2},{id:"damagePercent",damagePercent:1e3,label:"Instagib"},{id:"damagePercent",damagePercent:2,label:"Damage x2"},{id:"damagePercent",damagePercent:4,label:"Damage x4"},{id:"damagePercent",damagePercent:.5,label:"Half damage"},{id:"droneSpeed",label:"Panic!",droneSpeed:2},{id:"noWeapons"},{id:"noDoors"},{id:"doorStuck"},{id:"radarAngle",label:"Broken radar",radarAngle:QMATH.PI},{id:"shrink"},{id:"radarDistance",label:"No radar",radarDistanceRatio:0},{id:"radarDistance",label:"Super radar",radarDistanceRatio:2},{id:"distract"},{id:"invertButtons"},{id:"setFriction",label:"No stop moving",friction:1},{id:"setFriction",label:"Slippery floor",friction:.9},{id:"lights",label:"Very hot",lights:{tintColorR:PALETTE.WHITE[0],tintColorG:PALETTE.WHITE[0],tintColorB:PALETTE.WHITE[0],tintBase:.01,tintRamp:0,overallLight:.72,overallTint:1,skyboxTint:0,skyboxLight:1,floorLight:.85,floorTint:1,ceilingLight:.95,ceilingTint:1,wallLight:1,wallTint:1,wallCornerLight:.53,wallCornerTint:1,spritesLight:2,spritesTint:100,shadowLight:.67,shadowTint:1}},{id:"lights",label:"Fog",lights:{tintColorR:PALETTE.WHITE[0],tintColorG:PALETTE.WHITE[0],tintColorB:PALETTE.WHITE[0],tintBase:0,tintRamp:.39,overallLight:1,overallTint:.85,skyboxLight:1.02,skyboxTint:.13,floorLight:1.04,floorTint:.84,ceilingLight:1,ceilingTint:1.27,wallLight:1.07,wallTint:1,wallCornerLight:1,wallCornerTint:1,spritesLight:1,spritesTint:0,shadowLight:1,shadowTint:1}},{id:"lights",label:"Pitch black",lights:{tintColorR:PALETTE.BLACK[0],tintColorG:PALETTE.BLACK[0],tintColorB:PALETTE.BLACK[0],overallLight:.36,tintRamp:.43,overallTint:.62,skyboxLight:0,tintBase:0,spritesLight:.34,floorLight:.74,shadowLight:.2,wallTint:2}},{id:"unlimitedAmmo"},{id:"reloadTimeRatio",label:"Fast reload",reloadTimeRatio:.5},{id:"reloadTimeRatio",label:"Slow reload",reloadTimeRatio:1.5},{id:"fireAndRandom"},{id:"moveSpeedRatio",label:"Slow move",moveSpeedRatio:.5},{id:"moveSpeedRatio",label:"Fast move",moveSpeedRatio:1.5},{id:"getCombo",getCombo:3},{id:"aimRatio",label:"No aiming",setAimRatio:1},{id:"aimRatio",label:"Slow aiming",aimRatio:.1},{id:"randomWeapons"}],WEAPONS)e.orderSequence.push({id:"onlyWeapon",weapon:r});e.mapData.spawnpoints.forEach((r,o)=>{e.orderSequence.push({id:"reachPoint",label:"Go "+PLAYERSDATA[o].label+" base",color:PLAYERSDATA[o].fontColor,reach:[[r.sprite.x-.5,r.sprite.y-.5,r.sprite.x+.5,r.sprite.y+.5]]})});var o={id:"reachPoint",label:"Go to hotspot",reach:[]};e.hotspots.forEach(e=>{o.reach.push([e[0],e[1],e[0]+1,e[1]+1])}),e.orderSequence.push(o)}var t=e.orderSequence.splice(QMATH.floor(QMATH.random()*e.orderSequence.length),1)[0];e.triggerGameModeEvent("startMission",[e,t,!0])}},increaseScore:function(e,r,o){r&&(e.netEnabled&&o&&e.broadcastGameModeEvent("increaseScore",[r]),e.score+=r)},decreaseCounter:function(e,r,o,t){if(e.netEnabled&&t&&e.broadcastGameModeEvent("decreaseCounter",[r,o]),e.order[r]>0){var a=--e.order[r];e.playEffect("point"),e.netMaster&&!a&&e.triggerGameModeEvent("endMission",[e,o,!1,!0])}else e.order[r]=0},onDamaged:function(e,r,o){r.isHuman&&(r.isLocal&&e.order.checkDamage&&(e.order.checkDamage=!1,e.triggerGameModeEvent("endMission",[e,e.order.onCheckDamageSuccess,!1,!0])),e.giveInvulnerability(r,e.invulnerabilityTime,!0))},onSuicide:function(e,r){r.isLocal&&e.triggerGameModeEvent("endMission",[e,!1,!0,!0])},onKillEnemy:function(e,r,o){o.isLocal&&0==o.team&&e.triggerGameModeEvent("endMission",[e,!1,!0,!0])},onSecondPassed:function(e){if(void 0===e.orderWait||(e.orderWait--,e.orderWait||(e.netMaster?e.triggerGameModeEvent("newOrder",[e]):e.orderWait=1)),void 0!==e.order.time&&(e.order.time--,e.order.time?e.order.time<4&&e.playAnnouncer("speak_countdown"+e.order.time):e.netMaster&&e.triggerGameModeEvent("endMission",[e,e.order.onTimeSuccess,!1,!0])),e.order.useHotspot){for(var r=!1,o=0;o<e.players.length;o++){var t=e.players[o],a=!1;if(!t.isDead)for(var i=0;i<e.hotspots.length;i++){var n=e.hotspots[i];if(t.tileX==n[0]&&t.tileY==n[1]){a=!0,r=!0;break}}t.isOnHotspot=a}e.netMaster&&e.order.hotspotPoints&&r&&e.triggerGameModeEvent("decreaseCounter",[e,"hotspotPoints",e.order.onHotspotPointsSuccess,!0])}},onRespawn:function(e,r,o){delete r.camperingX,delete r.camperingY,r.campering=1,r.isCampering=!1},onPlayerKilledDrone:function(e,r,o){o.isLocal&&(o.combo++,e.dronesKilledLevel++,o.isCampering?o.campering++:o.campering=1,o.camperingX=o.sprite.x,o.camperingY=o.sprite.y,e.order.getCombo&&o.combo>=e.order.getCombo&&(e.order.getCombo=0,e.triggerGameModeEvent("endMission",[e,!0,!1,!0])),o.comboTimer=e.comboTimerLength,e.triggerGameModeEvent("increaseScore",[e,QMATH.ceil((e.pointsPerDrone+e.pointsPerDrone*o.combo*.5)*(r.isGold?3:1)/(o.campering<e.camperingLimit?1:o.campering)),!0]),e.order.droneAmount&&e.triggerGameModeEvent("decreaseCounter",[e,"droneAmount",e.order.onDroneAmountSuccess,!0]),e.order.killDronesOnHotspot&&o.isOnHotspot&&e.triggerGameModeEvent("decreaseCounter",[e,"killDronesOnHotspot",e.order.onKillDronesOnHotspotSuccess,!0]),e.order.stealthFrags&&!r.aggroTimer&&e.triggerGameModeEvent("decreaseCounter",[e,"stealthFrags",e.order.onStealthFragsSuccess,!0]),e.order.alternateKillDrones&&e.order.time%2&&e.triggerGameModeEvent("decreaseCounter",[e,"alternateKillDrones",e.order.onAlternateKillDronesSuccess,!0]),e.order.goldDrones&&r.isGold&&e.triggerGameModeEvent("decreaseCounter",[e,"goldDrones",e.order.onGoldDronesSuccess,!0]))},onPlayerOpenDoor:function(e,r,o,t){if(e.order.doorStuck)return!0},onPlayerFire:function(e,r){e.order.infiniteAmmo&&(r.ammo+=r.weapon.ammoPerShot),e.order.reloadTimeRatio&&(r.weaponReloading=QMATH.ceil(r.weaponReloading*e.order.reloadTimeRatio),r.weaponSpriteAnimationSpeed=QMATH.ceil(r.weaponSpriteAnimationSpeed*e.order.reloadTimeRatio),r.weaponSpriteAnimationFrames=QMATH.ceil(r.weaponSpriteAnimationFrames*e.order.reloadTimeRatio)),e.order.fireAndRandom&&e.giveWeapon(r,e.WEAPONSLIST[QMATH.floor(QMATH.random()*e.WEAPONSLIST.length)],!0)},onPlayerPickWeapon:function(e,r,o){return e.order.noWeapons?"_NONE_":e.order.onlyWeapon?e.order.onlyWeapon:e.order.randomWeapons?e.WEAPONSLIST[QMATH.floor(QMATH.random()*e.WEAPONSLIST.length)]:void 0},onPlayerMissed:function(e,r){e.order.checkMissed&&e.triggerGameModeEvent("endMission",[e,e.order.onMissSuccess,!1,!0])},onFrame:function(e){if(e.animateLights)for(var r in e.animateLights=!1,e.LIGHTS)e.LIGHTS[r].current!=e.LIGHTS[r].set&&(e.animateLights=!0,.01>QMATH.abs(e.LIGHTS[r].current-e.LIGHTS[r].set)?e.LIGHTS[r].current=e.LIGHTS[r].set:e.LIGHTS[r].current+=(e.LIGHTS[r].set-e.LIGHTS[r].current)/e.LIGHTSSPEED,e.RC[e.LIGHTS[r].setter](e.LIGHTS[r].current));if(void 0!==e.order.reach)for(var o=!1,t=0;t<e.players.length;t++){var a=e.players[t];if(a.isLocal)for(var i=0;i<e.order.reach.length;i++){var n=e.order.reach[i];if(a.sprite.x>=n[0]&&a.sprite.x<=n[2]&&a.sprite.y>=n[1]&&a.sprite.y<=n[3]){o=!0,e.triggerGameModeEvent("endMission",[e,e.order.onReachSuccess,!1,!0]);break}}if(o)break}if(e.order.findCollectables)for(var t=0;t<e.collectables.length;t++){var l=e.collectables[t];if(l.pickable)for(var i=0;i<e.players.length;i++){var a=e.players[i];if(a.isLocal&&!a.isDead&&SPRITE.isColliding(a.sprite,l)){e.triggerGameModeEvent("collectCollectable",[e,t,!0]);break}}}},onDrawHud:function(e,r,o,t,a){void 0!==r.camperingX?r.isCampering=TRIGO.getDistance(r.camperingX,r.camperingY,r.sprite.x,r.sprite.y)<e.camperingDistance:r.isCampering=!1;var i=e.orderWaitText,n=e.order.color||FONTPALETTE.WHITE;if(r.comboTimer&&(r.comboTimer--,r.comboTimer||(r.combo=0)),e.gameRunning)switch(e.order.type){case"killGoldDrones":i=e.order.goldDrones+" gold frag"+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"findCollectables":i="Get "+e.order.findCollectables+" "+e.order.item+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"killDontMiss":i=e.order.droneAmount+" no miss frag"+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"stealthFrags":i=e.order.stealthFrags+" frag unseen"+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"killDronesOnHotspot":i=e.order.killDronesOnHotspot+" hotspot frag"+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"hotspotPoints":i=TIME_SYMBOL+e.order.hotspotPoints+" on hotspot"+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"killDrones":i=e.order.droneAmount+" frag"+DOT_SYMBOL+TIME_SYMBOL+e.order.time;break;case"alternateKillDrones":e.order.time%2?(i=e.order.alternateKillDrones+" frag NOW!"+DOT_SYMBOL+TIME_SYMBOL+e.order.time,n=e.FONTCOLORSLIST[QMATH.floor(QMATH.random()*e.FONTCOLORSLIST.length)]):(i="Waaaiiit..."+DOT_SYMBOL+TIME_SYMBOL+e.order.time,n=FONTPALETTE.BLACK);break;case"_wait":i=e.orderWaitText+DOT_SYMBOL+TIME_SYMBOL+e.orderWait,n=FONTPALETTE.BLACK;break;default:i=e.order.label+DOT_SYMBOL+TIME_SYMBOL+e.order.time}if(CANVAS.print(o,FONT,r.fontColor,r.cameraRenderX+2,r.cameraRenderY+2,VICTORY_SYMBOL+e.score),CANVAS.print(o,FONT,n,r.cameraRenderX+2,r.cameraRenderY+FONT.tileHeight+2,i),r.combo>1&&CANVAS.print(o,FONTSMALL,e.FONTCOLORSLIST[QMATH.floor(QMATH.random()*e.FONTCOLORSLIST.length)],r.cameraRenderX+2,r.cameraRenderY+2*FONT.tileHeight+2,"COMBO x"+r.combo),r.isCampering&&r.campering>e.camperingNotice&&CANVAS.print(o,FONTSMALL,FONTPALETTE.BLACK,r.cameraRenderX+2,r.cameraRenderY+2*FONT.tileHeight+9,r.campering>e.camperingLimit?"CAMP PUNISHER x"+r.campering:"CAMPERING..."),CANVAS.print(o,FONT,r.fontColor,r.cameraRenderX+t-2-e.levelGap,r.cameraRenderY+a-2-2*FONT.tileHeight,e.levelLabel),CANVAS.print(o,FONT,r.fontColor,r.cameraRenderX+t-2-e.livesGap,r.cameraRenderY+a-2-FONT.tileHeight,e.livesText),e.netEnabled){var l=r.cameraRenderY+2*FONT.tileHeight+16;e.players.forEach(e=>{r.id!=e.id&&(CANVAS.print(o,FONTSMALL,e.fontColor,r.cameraRenderX+2,l,e.label),l+=FONTSMALL.tileHeight-1)})}}};
+GAMEMODEMODULES.arcadeMode={
+
+	// Game mode initialization
+	onGameModeSet:function(data) {
+		for (var k in DEFAULT_CONFIGS.gameplay)
+			data[k]=DEFAULT_CONFIGS.gameplay[k];
+		data.startHp=100;
+		data.healing=QMATH.ceil(data.startHp/4);
+		data.invulnerabilityTime=data.FPS;
+		data.damagePercent=1;
+		data.useHotspot=true;
+		data.camperingLimit=4;
+		data.camperingNotice=2;
+		data.camperingDistance=5;
+
+		data.orderScale=1+((data.players.length-1)*0.5);
+		data.maxLevels=20;
+
+		data.droneStart={
+			bonusPerLevel:100,
+			pointsPerDrone:10,
+			droneSpeed:0.50/data.speedRatio,
+			droneSight:10,
+			droneSpawnDistance:5,
+			droneExplodeDistance:1,
+			droneDamage:30.00, // 1/6 standard drone damage : 180 / 6 = 30
+			droneDamageRatio:0.5,
+			droneMaxDistance:1,
+			droneHealth:100,
+			droneAggroTime:data.speedRatio*3,
+			droneIntensity:5+QMATH.ceil(data.players.length*5),
+			droneFloatTime:data.speedRatio,
+			droneFloatTimer:0
+		}
+		data.droneEnd={
+			bonusPerLevel:3000,
+			pointsPerDrone:1000,
+			droneSpeed:5/data.speedRatio
+		}
+
+		data.collectables=[];
+		for (var i=0;i<10;i++)
+			data.collectables.push(data.RC.prepareSprite({
+				pickable:false,
+				width:0.5,
+				height:0.5,
+				textures:SPRITETEXTURES				
+			}));
+
+		data.droneDelta={};
+		for (var k in data.droneEnd)
+			data.droneDelta[k]=(data.droneEnd[k]-data.droneStart[k])/data.maxLevels;
+
+		// Apply starting drones configuration
+		for (var k in data.droneStart)
+			data[k]=data.droneStart[k];
+
+	},
+	onMatchBegin:function(data) {
+		data.order={running:false,type:"_wait"};
+		data.dronesKilledLevel=0;
+		data.comboTimerLength=data.speedRatio*5;
+		data.orderSequence=[];
+		data.orderLevel=0;
+		data.startHp=100;
+		data.orderWait=3;
+		data.levelLabel="";
+		data.score=0;
+		data.animateLights=false;
+		data.orderWaitText="Get ready!";
+		data.defaultAimRatio=data.aimRatio;
+		data.defaultDoorOpeningTime=data.doorOpeningTime;
+		data.defaultRadarDistance=data.radarDistance;
+		
+		data.lives=3;
+		data.livesText="";
+		for (var i=0;i<data.lives;i++)
+			data.livesText+=LIVES_SYMBOL;
+		data.livesGap=CANVAS.pixelStrLen(FONT,data.livesText);
+
+		// Constants
+		data.LIGHTSSPEED=QMATH.ceil(data.speedRatio/2);
+		data.LIGHTS={
+			tintColorR:{suffix:"TintColorR"},
+			tintColorG:{suffix:"TintColorG"},
+			tintColorB:{suffix:"TintColorB"},
+			overallLight:{suffix:"OverallLight"},
+			overallTint:{suffix:"OverallTint"},
+			ceilingLight:{suffix:"CeilingLight"},
+			ceilingTint:{suffix:"CeilingTint"},
+			tintBase:{suffix:"TintBase"},
+			tintRamp:{suffix:"TintRamp"},
+			skyboxTint:{suffix:"SkyboxTint"},
+			skyboxLight:{suffix:"SkyboxLight"},
+			floorLight:{suffix:"FloorLight"},
+			floorTint:{suffix:"FloorTint"},
+			wallLight:{suffix:"WallLight"},
+			wallTint:{suffix:"WallTint"},
+			wallCornerLight:{suffix:"WallCornerLight"},
+			wallCornerTint:{suffix:"WallCornerTint"},
+			spritesLight:{suffix:"SpritesLight"},
+			spritesTint:{suffix:"SpritesTint"},
+			shadowLight:{suffix:"ShadowLight"},
+			shadowTint:{suffix:"ShadowTint"}
+		};
+		for (var k in data.LIGHTS) {
+			var value=data.RC["get"+data.LIGHTS[k].suffix]();
+			data.LIGHTS[k].default=value;
+			data.LIGHTS[k].set=value;
+			data.LIGHTS[k].current=value;
+			data.LIGHTS[k].setter="set"+data.LIGHTS[k].suffix;
+		}
+		data.WEAPONSLIST=[];
+		for (var k in WEAPONS) data.WEAPONSLIST.push(k);
+		data.FONTCOLORSLIST=[];
+		for (var k in FONTPALETTE) data.FONTCOLORSLIST.push(FONTPALETTE[k]);
+	},
+	onCreatePlayer:function(data,player) {
+		player.team=0;
+		player.combo=0;
+		player.comboTimer=0;
+		player.campering=1;
+		player.isCampering=false;
+	},
+
+	// Mission cycle managers
+	endMission:function(data,success,loselife,send) {
+		if (data.netEnabled&&send) data.broadcastGameModeEvent("endMission",[success,loselife]);
+		
+		// Announce & manage lives
+		if (data.order.running||loselife) {
+			if (success) {
+				data.playAnnouncer("speak_missioncleared");
+				data.orderWaitText="Success!";
+				data.orderWait=4;
+				data.playEffect("point");
+				data.players.forEach(player=>{
+					data.playerLog(player,data.LOGLEVEL_IMPORTANT_GOOD,"CLEARED",true);
+				});
+				if (data.netMaster)
+					data.triggerGameModeEvent("increaseScore",[
+						data,
+						QMATH.ceil(data.bonusPerLevel*data.dronesKilledLevel),
+						true
+					]);
+				// Heal for all
+				data.players.forEach(player=>{
+					if (!player.isDead) {
+						if (player.isLocal) {
+							player.health+=data.healing;
+							if (player.health>data.startHp) player.health=data.startHp;
+						}
+						data.giveInvulnerability(player,data.invulnerabilityTime,true);
+					}
+				});
+			} else {
+				if (data.order.running) data.playAnnouncer("speak_youfailed");			
+				else data.playAnnouncer("speak_fragno0");
+				if (loselife) {
+					// Life lost
+					data.lives--;
+					if (data.lives<=0) data.lives=0;
+					data.livesText="";
+					for (var i=0;i<data.lives;i++)
+						data.livesText+=LIVES_SYMBOL;
+					data.livesGap=CANVAS.pixelStrLen(FONT,data.livesText);
+				} else {
+					// Damage for all
+					data.players.forEach(player=>{
+						if (!player.isDead&&player.isLocal) {
+							var damage=QMATH.floor(player.health*0.25);
+							data.giveDamage(0,player,damage,SUICIDE_SYMBOL);
+						}
+					});
+				}
+				if (data.lives==0) {
+					data.endGame();
+					data.playAnnouncer("speak_gameover");
+					data.players.forEach(player=>{
+						data.playerLog(player,data.LOGLEVEL_ENDGAME_BAD,"GAME OVER",true);
+					});
+					data.orderWaitText="Sorry...";
+				} else {
+					data.players.forEach(player=>{
+						data.playerLog(player,data.LOGLEVEL_IMPORTANT_BAD,loselife?"LIFE LOST":"FAILURE",true);
+					});
+					data.orderWaitText=loselife?"Life lost!":"Failure!";
+					data.orderWait=QMATH.floor(data.DEAD_TIME/data.speedRatio)+3;
+				}
+			}
+		}
+
+		// Reset running mission
+		if (data.order.running) {
+			data.order={running:false,type:"_wait"};
+
+			// Evolve drones
+			for (var k in data.droneDelta)
+				data[k]=data.droneStart[k]+(data.droneDelta[k]*data.orderLevel);
+
+			// Restore game attributes
+			data.animateLights=true;
+			for (var k in data.LIGHTS)
+				data.LIGHTS[k].set=data.LIGHTS[k].default;
+			data.players.forEach(player=>{
+				player.fireButton="fire";
+				player.actionButton="action";	
+				player.defaultFriction=0.7;
+				player.defaultZ=0;
+				player.defaultPitch=0;
+				player.maxSpeed=player.defaultMovementSpeed;
+				player.isOnHotspot=false;
+				player.friction=0.7;			
+				if (!player.isDead) {
+					player.sprite.z=0;
+					player.sprite.pitch=0;
+				}
+			});
+			data.goldDrones=0;
+			data.damagePercent=1;
+			data.aimRatio=data.defaultAimRatio;
+			data.doorOpeningTime=data.defaultDoorOpeningTime;
+			data.radarDistance=data.defaultRadarDistance;
+			data.radarAngle=0;
+			data.reticleMode=0;
+			data.droneIntensity=data.droneStart.droneIntensity;
+			data.droneSight=data.droneStart.droneSight;
+
+			// Remove collectables
+			data.collectables.forEach(collectable=>{
+				collectable.pickable=false;
+				data.RC.removeSprite(collectable);
+			});
+		}
+	},
+	showCollectable:function(data,id,x,y,itemTextureX,itemTextureY,itemAnimated,send) {
+		if (data.netEnabled&&send) data.broadcastGameModeEvent("showCollectable",[id,x,y,itemTextureX,itemTextureY,itemAnimated]);
+		var collectable=data.collectables[id];
+		collectable.pickable=true;
+		collectable.x=x;
+		collectable.y=y;
+		collectable.textureX=itemTextureX;
+		collectable.textureY=itemTextureY;
+		collectable.spriteShineSpeed=itemAnimated&&4;
+		collectable.spriteShineLight=itemAnimated&&0.3;
+		collectable.spriteFloat=itemAnimated&&0.03;
+		collectable.spriteFloatSpeed=itemAnimated&&4;
+		data.RC.addSprite(collectable);
+	},
+	collectCollectable:function(data,id,send) {
+		if (data.netEnabled&&send) data.broadcastGameModeEvent("collectCollectable",[id]);
+		var collectable=data.collectables[id];
+		if (collectable.pickable) {
+			collectable.pickable=false;
+			data.RC.removeSprite(collectable);	
+			data.playEffect("point",collectable.x,collectable.y);
+		}
+		// The master updates the amount of collectables left.
+		if (data.netMaster)
+			data.triggerGameModeEvent("decreaseCounter",[data,"findCollectables",data.order.onFindCollectablesSuccess,true]);
+	},
+
+	startMission:function(data,mission,send) {
+		data.orderLevel++;
+		data.levelLabel="Lv."+data.orderLevel;
+		data.levelGap=CANVAS.pixelStrLen(FONT,data.levelLabel);
+
+		if (data.netEnabled&&send) data.broadcastGameModeEvent("startMission",[mission]);
+		switch (mission.id) {
+			case "reticleMode":{
+				data.order={
+					type:"reticleMode",
+					label:"Reticle on",
+					time:30,
+					onTimeSuccess:true
+				}
+				data.reticleMode=1;
+				break;
+			}
+			case "radarAngle":{
+				data.order={
+					type:"radarAngle",
+					label:mission.label,
+					time:30,
+					onTimeSuccess:true
+				}
+				data.radarAngle=mission.radarAngle;
+				break;
+			}
+			case "radarDistance":{
+				data.order={
+					type:"radarDistance",
+					label:mission.label,
+					time:30,
+					onTimeSuccess:true
+				}
+				data.radarDistance*=mission.radarDistanceRatio;
+				break;
+			}
+			case "invertButtons":{
+				data.order={
+					type:"invertButtons",
+					label:"Invert buttons",
+					time:30,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					player.fireButton="action";
+					player.actionButton="fire";
+				})
+				break;
+			}
+			case "setFriction":{
+				data.order={
+					type:"setFriction",
+					label:mission.label,
+					time:30,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					player.friction=mission.friction;
+					player.defaultFriction=mission.friction;
+				})
+				break;
+			}
+			case "killGoldDrones":{
+				data.order={
+					type:"killGoldDrones",
+					goldDrones:mission.goldDrones,
+					onGoldDronesSuccess:true,
+					time:60,
+					onTimeSuccess:false
+				}
+				data.goldDrones=mission.goldDrones+2;
+				data.droneIntensity=QMATH.ceil(data.droneIntensity*1.5)+mission.goldDrones;
+				break;
+			}
+			case "distract":{
+				data.order={
+					type:"distract",
+					label:"Distract",
+					time:30,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					player.defaultPitch=0.3;
+					player.sprite.pitch=0.3;
+				})
+				break;
+			}
+			case "shrink":{
+				data.order={
+					type:"shrink",
+					label:"Shrink",
+					time:30,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					player.defaultZ=player.fallHeight;
+					player.sprite.z=player.fallHeight;
+				})
+				break;
+			}
+			case "findCollectables":{
+				data.order={
+					type:"findCollectables",
+					findCollectables:mission.collectablesAmount,
+					onFindCollectablesSuccess:true,
+					item:mission.item,
+					time:90,
+					onTimeSuccess:false
+				}
+				// Netmaster decides collectables position and send to other players
+				if (data.netMaster)
+					for (var i=0;i<mission.collectablesAmount;i++) {
+						var position=data.mapData.freepoints[QMATH.floor(QMATH.random()*data.mapData.freepoints.length)];
+						data.triggerGameModeEvent("showCollectable",[
+							data,
+							i,
+							position.x+0.5,
+							position.y+0.5,
+							mission.itemTextureX,
+							mission.itemTextureY,
+							mission.itemAnimated,
+							true
+						]);					
+					}
+				break;
+			}
+			case "alternateKillDrones":{
+				data.order={
+					type:"alternateKillDrones",
+					alternateKillDrones:mission.alternateKillDrones,
+					onAlternateKillDronesSuccess:true,
+					time:60,
+					onTimeSuccess:false
+				}
+				break;
+			}
+			case "dontGetDamage":{
+				data.order={
+					type:"dontGetDamage",
+					label:"No damage",
+					checkDamage:true,
+					onCheckDamageSuccess:false,
+					time:60,
+					onTimeSuccess:true
+				}
+				break;
+			}
+			case "killDontMiss":{
+				data.order={
+					type:"killDontMiss",
+					checkMissed:true,
+					onMissSuccess:false,
+					droneAmount:mission.droneAmount,
+					onDroneAmountSuccess:true,
+					time:60,
+					onTimeSuccess:false
+				}
+				break
+			}
+			case "droneSpeed":{
+				data.order={
+					type:"droneSpeed",
+					label:mission.label,
+					time:30,
+					onTimeSuccess:true
+				}
+				data.droneSpeed*=mission.droneSpeed;
+				break
+			}
+			case "lights":{
+				data.order={
+					type:"lights",
+					label:mission.label,
+					time:30,
+					onTimeSuccess:true
+				}
+				data.animateLights=true;
+				for (var k in mission.lights) data.LIGHTS[k].set=mission.lights[k];
+				break;
+			}
+			case "killDrones":{
+				data.order={
+					type:"killDrones",
+					droneAmount:QMATH.ceil(mission.droneAmount*data.orderScale),
+					onDroneAmountSuccess:true,
+					time:60,
+					onTimeSuccess:false
+				}
+				break;
+			}
+			case "onlyWeapon":{
+				data.order={
+					type:"onlyWeapon",
+					label:WEAPONS[mission.weapon].shortLabel+" only",					
+					onlyWeapon:mission.weapon,
+					time:60,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					if (player.weapon&&(player.weapon!=mission.weapon))
+						data.giveWeapon(player,mission.weapon);
+				});
+				break;
+			}
+			case "unlimitedAmmo":{
+				data.order={
+					type:"unlimitedAmmo",
+					label:INFINITE_SYMBOL+" Ammo",
+					infiniteAmmo:true,
+					time:30,
+					onTimeSuccess:true
+				}
+				break;
+			}
+			case "reloadTimeRatio":{
+				data.order={
+					type:"reloadTimeRatio",
+					label:mission.label,
+					reloadTimeRatio:mission.reloadTimeRatio,
+					time:30,
+					onTimeSuccess:true
+				};
+				break;
+			}
+			case "moveSpeedRatio":{
+				data.order={
+					type:"moveSpeedRatio",
+					label:mission.label,
+					time:60,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					player.maxSpeed=player.defaultMovementSpeed*mission.moveSpeedRatio;
+				})
+				break;
+			}
+			case "fireAndRandom":{
+				data.order={
+					type:"fireAndRandom",
+					label:"Fire & Random",
+					fireAndRandom:true,
+					time:30,
+					onTimeSuccess:true
+				};
+				break;
+			}
+			case "doorStuck":{
+				data.order={
+					type:"doorStuck",
+					label:"Door stuck",
+					doorStuck:true,
+					time:30,
+					onTimeSuccess:true
+				};
+				break;
+			}
+			case "damagePercent":{
+				data.order={
+					type:"damagePercent",
+					label:mission.label,
+					time:60,
+					onTimeSuccess:true
+				};
+				data.damagePercent=mission.damagePercent;
+				break;
+			}
+			case "aimRatio":{
+				data.order={
+					type:"aimRatio",
+					label:mission.label,
+					time:60,
+					onTimeSuccess:true
+				};
+				data.aimRatio=mission.setAimRatio==undefined?data.defaultAimRatio*mission.aimRatio:mission.setAimRatio;
+				break;
+			}
+			case "noWeapons":{
+				data.order={
+					type:"noWeapons",
+					label:"No weapons",
+					noWeapons:true,
+					time:30,
+					onTimeSuccess:true
+				}
+				data.players.forEach(player=>{
+					if (player.weapon)
+						data.removeWeapon(player);
+				});
+				break;
+			}
+			case "noDoors":{
+				var time=30;
+				data.order={
+					type:"noDoors",
+					label:"No doors",
+					time:time,
+					onTimeSuccess:true
+				}
+				data.doorOpeningTime=time*data.speedRatio;
+				data.mapData.doors.forEach(door=>{
+					data.openDoor(door);
+				})
+				break;
+			}
+			case "randomWeapons":{
+				data.order={
+					type:"randomWeapons",
+					label:"Random weapon",
+					randomWeapons:true,
+					time:60,
+					onTimeSuccess:true
+				}
+				break;
+			}
+			case "droneIntensity":{
+				data.order={
+					type:"droneIntensity",
+					label:mission.label,
+					time:60,
+					onTimeSuccess:true
+				}
+				data.droneIntensity*=mission.droneIntensity;
+				break;
+			}
+			case "getCombo":{
+				data.order={
+					type:"getCombo",
+					label:"Get combo x"+mission.getCombo,
+					getCombo:mission.getCombo,
+					time:30,
+					onTimeSuccess:false
+				}
+				break;
+			}
+			case "reachPoint":{
+				data.order={
+					type:"reachPoint",
+					label:mission.label,
+					reach:mission.reach,
+					onReachSuccess:true,
+					time:30,
+					onTimeSuccess:false
+				}
+				break;
+			}
+			case "hotspotPoints":{
+				data.order={
+					type:"hotspotPoints",
+					hotspotPoints:mission.hotspotPoints,
+					useHotspot:true,
+					onHotspotPointsSuccess:true,
+					time:30,
+					onTimeSuccess:false
+				}
+				break;
+			}
+			case "killDronesOnHotspot":{
+				data.order={
+					type:"killDronesOnHotspot",
+					useHotspot:true,
+					killDronesOnHotspot:mission.killDronesOnHotspot,
+					onKillDronesOnHotspotSuccess:true,
+					time:60,
+					onTimeSuccess:false
+				}
+				break;
+			}
+			case "stealthFrags":{
+				data.order={
+					type:"stealthFrags",
+					stealthFrags:mission.stealthFrags,
+					onStealthFragsSuccess:true,
+					time:60,
+					onTimeSuccess:false
+				};
+				data.droneSight/=2;
+				break;
+			}
+		}
+		data.playAnnouncer("speak_newmission");
+		data.dronesKilledLevel=0;
+		if (mission.time!==undefined) data.order.time=mission.time;
+		if (mission.color!==undefined) data.order.color=mission.color;
+		data.order.running=true;
+		data.players.forEach(player=>{
+			if (player.isLocal) data.playerLog(player,data.LOGLEVEL_IMPORTANT_GOOD,"NEW MISSION");	
+		})
+	},
+	clearGame:function(data,send) {
+		if (data.netEnabled&&send) data.broadcastGameModeEvent("clearGame",[]);
+		data.endGame();
+		data.playAnnouncer("speak_cleared");
+		data.players.forEach(player=>{
+			if (player.isLocal) data.playerLog(player,data.LOGLEVEL_ENDGAME_GOOD,"CLEARED",true);
+		});
+		data.orderWaitText="Well done!";
+	},
+	newOrder:function(data) {
+		// Level up		
+		if (data.orderLevel+1>data.maxLevels)
+			data.triggerGameModeEvent("clearGame",[data,true]);
+		else {
+			if (data.netMaster) {
+				if (!data.orderSequence.length) {
+					data.orderSequence=[
+						// Shared missions - triggers are shared via netplay
+						{
+							id:"reticleMode"
+						},						
+						{
+							id:"hotspotPoints",
+							hotspotPoints:10
+						},
+						{
+							id:"killDronesOnHotspot",
+							killDronesOnHotspot:3
+						},
+						{
+							id:"stealthFrags",
+							stealthFrags:5
+						},
+						{
+							id:"killDontMiss",
+							droneAmount:5
+						},
+						{
+							id:"dontGetDamage"
+						},
+						{
+							id:"alternateKillDrones",
+							alternateKillDrones:5
+						},
+						{
+							id:"findCollectables",
+							item:"sleeper",
+							itemTextureX:6,
+							itemTextureY:3,
+							time:60,
+							itemAnimated:false,
+							collectablesAmount:1,
+						},
+						{
+							id:"findCollectables",
+							item:"cards",
+							itemTextureX:4,
+							itemTextureY:4,
+							itemAnimated:true,
+							collectablesAmount:5,
+						},
+						{
+							id:"killGoldDrones",
+							goldDrones:3
+						},
+
+						// Shared missions + special netMaster instructions
+						{
+							id:"killDrones",
+							droneAmount:10
+						},
+
+						// netMaster only missions
+						{
+							id:"droneIntensity",
+							label:"Invasion",
+							droneIntensity:2
+						},
+
+						// Per-player missions - no trigger exchange needed
+						{
+							id:"damagePercent",
+							damagePercent:1000,
+							label:"Instagib"
+						},
+						{
+							id:"damagePercent",
+							damagePercent:2,
+							label:"Damage x2"
+						},
+						{
+							id:"damagePercent",
+							damagePercent:4,
+							label:"Damage x4"
+						},
+						{
+							id:"damagePercent",
+							damagePercent:0.5,
+							label:"Half damage"
+						},
+						{
+							id:"droneSpeed",
+							label:"Panic!",
+							droneSpeed:2
+						},
+						{ id:"noWeapons" },
+						{ id:"noDoors"},
+						{ id:"doorStuck"},
+						{
+							id:"radarAngle",
+							label:"Broken radar",
+							radarAngle:QMATH.PI
+						},
+						{id:"shrink"},
+						{
+							id:"radarDistance",
+							label:"No radar",
+							radarDistanceRatio:0
+						},
+						{
+							id:"radarDistance",
+							label:"Super radar",
+							radarDistanceRatio:2
+						},
+						{id:"distract"},
+						{id:"invertButtons"},
+						{id:"setFriction",label:"No stop moving",friction:1},
+						{id:"setFriction",label:"Slippery floor",friction:0.9},
+						{id:"lights",label:"Very hot",lights:{
+							tintColorR:PALETTE.WHITE[0],tintColorG:PALETTE.WHITE[0],tintColorB:PALETTE.WHITE[0],
+							tintBase:0.01,tintRamp:0,
+							overallLight:0.72,overallTint:1,
+							skyboxTint:0,skyboxLight:1,
+							floorLight:0.85,floorTint:1,
+							ceilingLight:0.95,ceilingTint:1,
+							wallLight:1,wallTint:1,
+							wallCornerLight:0.53,wallCornerTint:1,
+							spritesLight:2,spritesTint:100,
+							shadowLight:0.67,shadowTint:1
+						}},	
+						{id:"lights",label:"Fog",lights:{
+							tintColorR:PALETTE.WHITE[0],tintColorG:PALETTE.WHITE[0],tintColorB:PALETTE.WHITE[0],
+							tintBase:0, tintRamp:0.39,
+							overallLight:1,overallTint:0.85,
+							skyboxLight:1.02,skyboxTint:0.13,
+							floorLight:1.04,floorTint:0.84,
+							ceilingLight:1,ceilingTint:1.27,
+							wallLight:1.07,wallTint:1,
+							wallCornerLight:1,wallCornerTint:1,
+							spritesLight:1,spritesTint:0,
+							shadowLight:1,shadowTint:1
+						}},
+						
+						{id:"lights",label:"Pitch black",lights:{
+							tintColorR:PALETTE.BLACK[0],tintColorG:PALETTE.BLACK[0],tintColorB:PALETTE.BLACK[0],
+							overallLight:0.36,
+							tintRamp:0.43,
+							overallTint:0.62,
+							skyboxLight:0,
+							tintBase:0,
+							spritesLight:0.34,
+							floorLight:0.74,
+							shadowLight:0.2,
+							wallTint:2
+						}},
+						{id:"unlimitedAmmo"},
+						{
+							id:"reloadTimeRatio",
+							label:"Fast reload",
+							reloadTimeRatio:0.5
+						},
+						{
+							id:"reloadTimeRatio",
+							label:"Slow reload",
+							reloadTimeRatio:1.5
+						},
+						{id:"fireAndRandom"},
+						{
+							id:"moveSpeedRatio",
+							label:"Slow move",
+							moveSpeedRatio:0.5
+						},
+						{
+							id:"moveSpeedRatio",
+							label:"Fast move",
+							moveSpeedRatio:1.5
+						},	
+						{
+							id:"getCombo",
+							getCombo:3
+						},
+						
+						{
+							id:"aimRatio",
+							label:"No aiming",
+							setAimRatio:1
+						},
+						{
+							id:"aimRatio",
+							label:"Slow aiming",
+							aimRatio:0.1
+						},
+						{id:"randomWeapons"}
+
+					];
+
+					// Weapon-based missions
+					for (var w in WEAPONS)
+						data.orderSequence.push({id:"onlyWeapon",weapon:w})
+
+					// Reach spawnpoints missions
+					data.mapData.spawnpoints.forEach((spawnpoint,playerid)=>{
+							data.orderSequence.push({
+								id:"reachPoint",
+								label:"Go "+PLAYERSDATA[playerid].label+" base",
+								color:PLAYERSDATA[playerid].fontColor,
+								reach:[
+									[spawnpoint.sprite.x-0.5,spawnpoint.sprite.y-0.5,spawnpoint.sprite.x+0.5,spawnpoint.sprite.y+0.5]
+								]
+							})
+					});
+
+					// Reach hotspot mission
+					var reachHotspotMission={
+						id:"reachPoint",
+						label:"Go to hotspot",
+						reach:[]
+					};
+					data.hotspots.forEach(hotspot=>{
+						reachHotspotMission.reach.push([hotspot[0],hotspot[1],hotspot[0]+1,hotspot[1]+1])
+					});
+					data.orderSequence.push(reachHotspotMission);
+				}
+				var mission=data.orderSequence.splice(QMATH.floor(QMATH.random()*data.orderSequence.length),1)[0];
+				data.triggerGameModeEvent("startMission",[data,mission,true]);
+			}			
+		}
+	},
+
+	// Score & counters syncronization
+	increaseScore:function(data,by,send) {
+		if (by) {
+			if (data.netEnabled&&send) data.broadcastGameModeEvent("increaseScore",[by]);
+			data.score+=by;
+		}
+	},
+	decreaseCounter:function(data,variable,onsuccess,send) {
+		if (data.netEnabled&&send) data.broadcastGameModeEvent("decreaseCounter",[variable,onsuccess]);
+		if (data.order[variable]>0) {
+			var newvalue=--data.order[variable];
+			data.playEffect("point");
+			if (data.netMaster&&!newvalue)
+				data.triggerGameModeEvent("endMission",[data,onsuccess,false,true]);
+		} else data.order[variable]=0;		
+	},
+	
+	// Broadcasted events - check if is local player
+	onDamaged:function(data,player,amount) {
+		if (player.isHuman) {
+			if (player.isLocal&&data.order.checkDamage) {
+				data.order.checkDamage=false;
+				data.triggerGameModeEvent("endMission",[data,data.order.onCheckDamageSuccess,false,true]);
+			}
+			data.giveInvulnerability(player,data.invulnerabilityTime,true);
+		}
+	},
+	onSuicide:function(data,player) {
+		if (player.isLocal)
+			data.triggerGameModeEvent("endMission",[data,false,true,true]);
+	},
+	onKillEnemy:function(data,player,enemy) {
+		if (enemy.isLocal&&(enemy.team==0)) data.triggerGameModeEvent("endMission",[data,false,true,true]);
+	},
+	onSecondPassed:function(data) {
+		if (data.orderWait!==undefined) {
+			data.orderWait--;
+			if (!data.orderWait)
+				if (data.netMaster) data.triggerGameModeEvent("newOrder",[data]);
+				else data.orderWait=1; // Other players will wait the master new order
+		} 
+		if (data.order.time!==undefined) {
+			data.order.time--;
+			if (!data.order.time) {
+				if (data.netMaster) data.triggerGameModeEvent("endMission",[data,data.order.onTimeSuccess,false,true]);
+				// Other players will wait master endMission
+			} else
+				if (data.order.time<4) data.playAnnouncer("speak_countdown"+data.order.time);
+		}
+		if (data.order.useHotspot) {
+			var scorePoint=false;
+			for (var i=0;i<data.players.length;i++) {
+				var player=data.players[i];
+				var onHotSpot=false;
+				if (!player.isDead)
+					for (var j=0;j<data.hotspots.length;j++) {
+						var hotspot=data.hotspots[j];
+						if ((player.tileX==hotspot[0])&&(player.tileY==hotspot[1])) {
+							onHotSpot=true;
+							scorePoint=true;
+							break;
+						}
+					}
+				player.isOnHotspot=onHotSpot;
+			}
+			// Hotspot is checked by netmaster only
+			if (data.netMaster&&data.order.hotspotPoints&&scorePoint)
+				data.triggerGameModeEvent("decreaseCounter",[data,"hotspotPoints",data.order.onHotspotPointsSuccess,true]);				
+		}
+	},
+	onRespawn:function(data,player,first) {
+		delete player.camperingX;
+		delete player.camperingY;
+		player.campering=1;
+		player.isCampering=false;
+	},
+	onPlayerKilledDrone:function(data,drone,fromplayer) {
+		// Score for local player only - score gain is broadcasted
+		if (fromplayer.isLocal) {
+			fromplayer.combo++;
+			data.dronesKilledLevel++;
+			if (fromplayer.isCampering) fromplayer.campering++;
+			else fromplayer.campering=1;		
+			fromplayer.camperingX=fromplayer.sprite.x;
+			fromplayer.camperingY=fromplayer.sprite.y;
+			if (data.order.getCombo&&(fromplayer.combo>=data.order.getCombo)) {
+				data.order.getCombo=0;
+				data.triggerGameModeEvent("endMission",[data,true,false,true]);
+			}
+			fromplayer.comboTimer=data.comboTimerLength;
+			data.triggerGameModeEvent("increaseScore",[
+				data,
+				QMATH.ceil((data.pointsPerDrone+data.pointsPerDrone*fromplayer.combo*0.5)*(drone.isGold?3:1)/(fromplayer.campering<data.camperingLimit?1:fromplayer.campering)),
+				true
+			]);
+			if (data.order.droneAmount) data.triggerGameModeEvent("decreaseCounter",[data,"droneAmount",data.order.onDroneAmountSuccess,true]);
+			if (data.order.killDronesOnHotspot&&fromplayer.isOnHotspot) data.triggerGameModeEvent("decreaseCounter",[data,"killDronesOnHotspot",data.order.onKillDronesOnHotspotSuccess,true]);
+			if (data.order.stealthFrags&&!drone.aggroTimer) data.triggerGameModeEvent("decreaseCounter",[data,"stealthFrags",data.order.onStealthFragsSuccess,true]);
+			if (data.order.alternateKillDrones&&(data.order.time%2)) data.triggerGameModeEvent("decreaseCounter",[data,"alternateKillDrones",data.order.onAlternateKillDronesSuccess,true]);
+			if (data.order.goldDrones&&drone.isGold) data.triggerGameModeEvent("decreaseCounter",[data,"goldDrones",data.order.onGoldDronesSuccess,true]);
+		}
+	},
+
+	// Only local events
+	onPlayerOpenDoor:function(data,player,x,y) {
+		if (data.order.doorStuck) return true;
+	},
+	onPlayerFire:function(data,player) {
+		if (data.order.infiniteAmmo) player.ammo+=player.weapon.ammoPerShot;
+		if (data.order.reloadTimeRatio) {
+			player.weaponReloading=QMATH.ceil(player.weaponReloading*data.order.reloadTimeRatio);
+			player.weaponSpriteAnimationSpeed=QMATH.ceil(player.weaponSpriteAnimationSpeed*data.order.reloadTimeRatio);
+			player.weaponSpriteAnimationFrames=QMATH.ceil(player.weaponSpriteAnimationFrames*data.order.reloadTimeRatio);
+		}
+		if (data.order.fireAndRandom)
+			data.giveWeapon(player,data.WEAPONSLIST[QMATH.floor(QMATH.random()*data.WEAPONSLIST.length)],true);
+	},
+	onPlayerPickWeapon:function(data,player,weapon) {
+		if (data.order.noWeapons) return "_NONE_";
+		else if (data.order.onlyWeapon) return data.order.onlyWeapon;
+		else if (data.order.randomWeapons) return data.WEAPONSLIST[QMATH.floor(QMATH.random()*data.WEAPONSLIST.length)];
+	},	
+	onPlayerMissed:function(data,player) {
+		if (data.order.checkMissed) data.triggerGameModeEvent("endMission",[data,data.order.onMissSuccess,false,true]);
+	},	
+	onFrame:function(data) {
+		if (data.animateLights) {
+			data.animateLights=false;
+			for (var k in data.LIGHTS) {
+				if (data.LIGHTS[k].current!=data.LIGHTS[k].set) {
+					data.animateLights=true;
+					if (QMATH.abs(data.LIGHTS[k].current-data.LIGHTS[k].set)<0.01)
+						data.LIGHTS[k].current=data.LIGHTS[k].set;
+					else
+						data.LIGHTS[k].current+=(data.LIGHTS[k].set-data.LIGHTS[k].current)/data.LIGHTSSPEED;
+					data.RC[data.LIGHTS[k].setter](data.LIGHTS[k].current);
+				}
+			}
+		}
+		// Check reach point only for local players
+		if (data.order.reach!==undefined) {
+			var done=false;
+			for (var i=0;i<data.players.length;i++) {
+				var player=data.players[i];
+				if (player.isLocal)
+					for (var j=0;j<data.order.reach.length;j++) {
+						var reach=data.order.reach[j];
+						if (
+							(player.sprite.x>=reach[0])&&(player.sprite.x<=reach[2])&&
+							(player.sprite.y>=reach[1])&&(player.sprite.y<=reach[3])
+						) {
+							done=true;
+							data.triggerGameModeEvent("endMission",[data,data.order.onReachSuccess,false,true]);
+							break;
+						}
+					}
+				if (done) break;
+			}
+		}
+		// Check collectables only for local players
+		if (data.order.findCollectables) {
+			for (var i=0;i<data.collectables.length;i++) {
+				var collectable=data.collectables[i];
+				if (collectable.pickable)
+					for (var j=0;j<data.players.length;j++) {
+						var player=data.players[j];
+						if (player.isLocal)
+							if (!player.isDead&&SPRITE.isColliding(player.sprite,collectable)) {
+								data.triggerGameModeEvent("collectCollectable",[data,i,true]);
+								break;
+							}
+					}
+			}
+		}
+	},
+
+	// Hud drawing
+	onDrawHud:function(data,player,ctx,cameraWidth,cameraHeight) {
+		if (player.camperingX!==undefined)
+			player.isCampering=TRIGO.getDistance(player.camperingX,player.camperingY,player.sprite.x,player.sprite.y)<data.camperingDistance;
+		else
+			player.isCampering=false;
+		var text=data.orderWaitText,color=data.order.color||FONTPALETTE.WHITE;
+		if (player.comboTimer) {
+			player.comboTimer--;
+			if (!player.comboTimer) player.combo=0;
+		}
+		if (data.gameRunning)
+			switch (data.order.type) {
+				case "killGoldDrones":{
+					text=data.order.goldDrones+" gold frag"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;
+					break;
+				}
+				case "findCollectables":{
+					text="Get "+data.order.findCollectables+" "+data.order.item+DOT_SYMBOL+TIME_SYMBOL+data.order.time;
+					break;
+				}
+				case "killDontMiss":{
+					text=data.order.droneAmount+" no miss frag"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;
+					break;
+				}
+				case "stealthFrags":{
+					text=data.order.stealthFrags+" frag unseen"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;					
+					break;
+				}
+				case "killDronesOnHotspot":{
+					text=data.order.killDronesOnHotspot+" hotspot frag"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;					
+					break;
+				}
+				case "hotspotPoints":{
+					text=TIME_SYMBOL+data.order.hotspotPoints+" on hotspot"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;					
+					break;
+				}
+				case "killDrones":{
+					text=data.order.droneAmount+" frag"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;					
+					break;
+				}
+				case "alternateKillDrones":{
+					if (data.order.time%2) {
+						text=data.order.alternateKillDrones+" frag NOW!"+DOT_SYMBOL+TIME_SYMBOL+data.order.time;						
+						color=data.FONTCOLORSLIST[QMATH.floor(QMATH.random()*data.FONTCOLORSLIST.length)];
+					} else {
+						text="Waaaiiit..."+DOT_SYMBOL+TIME_SYMBOL+data.order.time;
+						color=FONTPALETTE.BLACK;
+					}
+					
+					break;
+				}
+				case "_wait":{
+					text=data.orderWaitText+DOT_SYMBOL+TIME_SYMBOL+data.orderWait;
+					color=FONTPALETTE.BLACK;
+					break;
+				}
+				default:{
+					text=data.order.label+DOT_SYMBOL+TIME_SYMBOL+data.order.time;					
+				}
+			}
+		CANVAS.print(ctx,FONT,player.fontColor,player.cameraRenderX+2,player.cameraRenderY+2,VICTORY_SYMBOL+data.score);
+		CANVAS.print(ctx,FONT,color,player.cameraRenderX+2,player.cameraRenderY+FONT.tileHeight+2,text);
+		if (player.combo>1) CANVAS.print(ctx,FONTSMALL,data.FONTCOLORSLIST[QMATH.floor(QMATH.random()*data.FONTCOLORSLIST.length)],player.cameraRenderX+2,player.cameraRenderY+FONT.tileHeight*2+2,"COMBO x"+player.combo);
+		if (player.isCampering&&(player.campering>data.camperingNotice))
+			CANVAS.print(
+				ctx,
+				FONTSMALL,FONTPALETTE.BLACK,
+				player.cameraRenderX+2,player.cameraRenderY+FONT.tileHeight*2+9,
+				player.campering>data.camperingLimit?"CAMP PUNISHER x"+player.campering:"CAMPERING..."
+			);			
+
+		CANVAS.print(ctx,FONT,player.fontColor,player.cameraRenderX+cameraWidth-2-data.levelGap,player.cameraRenderY+cameraHeight-2-FONT.tileHeight*2,data.levelLabel);
+		CANVAS.print(ctx,FONT,player.fontColor,player.cameraRenderX+cameraWidth-2-data.livesGap,player.cameraRenderY+cameraHeight-2-FONT.tileHeight,data.livesText);
+		if (data.netEnabled) {
+			var py=player.cameraRenderY+FONT.tileHeight*2+16;
+			data.players.forEach(player2=>{
+				if (player.id!=player2.id) {
+					CANVAS.print(ctx,FONTSMALL,player2.fontColor,player.cameraRenderX+2,py,player2.label);
+					py+=FONTSMALL.tileHeight-1;
+				}
+			})
+		}
+	}
+};

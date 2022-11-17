@@ -1410,8 +1410,8 @@ function Sprite() {
 		sprite.pitch+=v;
 	};
 	this.moveBy=function(sprite,angle,moveSpeed) {
-		sprite.x-=moveSpeed*QMATH.cos_(angle);
-		sprite.y-=moveSpeed*QMATH.sin_(angle);
+		sprite.x-=moveSpeed*QMATH.cos_(angle)-1;
+		sprite.y-=moveSpeed*QMATH.sin_(angle)-1;
 	};
 
 	var ret,gx,gy,dx,dy,rx,ry;
