@@ -11,7 +11,7 @@ const
 
 	// PEERJS Connection timers/flags
 	PEERJS_CONNECTIONTIME=10,
-	PEERJS_CONNECTIONCOOLDOWN=3,
+	PEERJS_CONNECTIONCOOLDOWN=3,	
 	PEERJS_CONNECTIONTRIES=3,
 	PEERJS_JOINTIME=5,
 	PEERJS_ENABLEDESTROY=false,
@@ -22,6 +22,9 @@ const
 	PEERJS_CONFIG={
 		config: {'iceServers': [
 			{ url: 'stun:stun.l.google.com:19302' },
+			{ url: 'stun:stun1.l.google.com:19302' },
+			{ url: 'stun:stun2.l.google.com:19302' },
+			{ url: 'stun:stun3.l.google.com:19302' },
 
 			// Adding a TURN server here will enable internet play for everyone.
 			// Feel free to donate a TURN server, thanks!	
